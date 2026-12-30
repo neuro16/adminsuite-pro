@@ -277,8 +277,17 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-        AdminSuite Pro • Built for Fast & Accurate Office Data Automation
+    <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500">
+        <p class="font-medium text-slate-700">
+            AdminSuite Pro • Built for Fast & Accurate Office Data Automation
+        </p>
+        <p class="mt-1">
+            Developed by 
+            <a href="https://mdrakibhasanneuron.vercel.app" target="_blank" rel="noopener noreferrer" 
+               class="text-blue-600 hover:underline font-semibold">
+                Md Rakib Hasan Neuron
+            </a>
+        </p>
     </footer>
 
     <script>
@@ -458,7 +467,7 @@
                 };
                 reader.readAsDataURL(file);
             });
-            event.target.value = ''; // Reset input so same files can be re-added
+            event.target.value = '';
         }
 
         function autoSuggestPdfName() {
@@ -530,7 +539,6 @@
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
 
-            // Limit preview resolution for fast smooth performance (high enough for clear PDF)
             const maxDim = 1400;
             let w = page.img.width;
             let h = page.img.height;
@@ -562,7 +570,6 @@
                     let val = gray > 145 ? 255 : (gray < 95 ? 0 : gray);
                     d[i] = d[i+1] = d[i+2] = val;
                 } else if (currentScanMode === 'magic') {
-                    // Magic Color: Keeps colored seals/ink vibrant while brightening light paper background to pure white
                     let maxCh = Math.max(r, g, b);
                     let minCh = Math.min(r, g, b);
                     if (minCh > 155 && (maxCh - minCh) < 35) {
@@ -630,239 +637,6 @@
                     btn.innerHTML = `📄 PDF ডাউনলোড করুন (<span id="pageCountBadge">${scannedPages.length}</span>)`;
                 }
             }, 50);
-        }
-    </script>
-</body>
-</html>
-     <div>
-                        <h3 class="text-lg font-bold text-slate-800">নামের প্রিভিউ</h3>
-                        <p class="text-xs text-slate-500">ডাউনলোডের আগে নিশ্চিত হয়ে নিন নামগুলো ঠিক আছে কি না।</p>
-                    </div>
-                    <button id="downloadZipBtn" onclick="downloadRenamedZip()" 
-                        class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-lg font-semibold transition shadow-sm">
-                        📦 রিনেম করে ZIP ডাউনলোড করুন
-                    </button>
-                </div>
-
-                <div class="overflow-x-auto border border-slate-200 rounded-lg">
-                    <table class="w-full text-sm text-left text-slate-700 border-collapse">
-                        <thead class="bg-slate-100 text-slate-700 font-semibold">
-                            <tr>
-                                <th class="p-3 border-b border-slate-200">#</th>
-                                <th class="p-3 border-b border-slate-200">আগের নাম</th>
-                                <th class="p-3 border-b border-slate-200">নতুন নাম</th>
-                            </tr>
-                        </thead>
-                        <tbody id="renameTableBody" class="divide-y divide-slate-200"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-        AdminSuite Pro • Built for Fast & Accurate Office Data Automation
-    </footer>
-
-    <script>
-        // --- Tab Switching Logic ---
-        function switchTab(tabName) {
-            const excelSection = document.getElementById('tool-excel');
-            const renamerSection = document.getElementById('tool-renamer');
-            const tabExcel = document.getElementById('tab-excel');
-            const tabRenamer = document.getElementById('tab-renamer');
-
-            if (tabName === 'excel') {
-                excelSection.classList.remove('hidden');
-                renamerSection.classList.add('hidden');
-                tabExcel.className = "py-3 px-4 text-sm font-medium border-b-2 border-blue-400 text-blue-300 whitespace-nowrap transition";
-                tabRenamer.className = "py-3 px-4 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition";
-            } else {
-                excelSection.classList.add('hidden');
-                renamerSection.classList.remove('hidden');
-                tabRenamer.className = "py-3 px-4 text-sm font-medium border-b-2 border-blue-400 text-blue-300 whitespace-nowrap transition";
-                tabExcel.className = "py-3 px-4 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition";
-            }
-        }
-
-        // --- TOOL 1: Data to Excel Logic ---
-        function loadSample() {
-            document.getElementById('rawInput').value = 
-`নাম, ফোন, ইমেইল, শহর
-তানভীর আহমেদ, 01711223344, tanvir@example.com, ঢাকা
-সাদিয়া ইসলাম, 01819887766, sadia@example.com, চট্টগ্রাম
-মাহমুদুল হাসান, 01912334455, mahmud@example.com, নাটোর`;
-            parseData();
-        }
-
-        function clearAll() {
-            document.getElementById('rawInput').value = '';
-            document.getElementById('previewSection').classList.add('hidden');
-            document.getElementById('tableBody').innerHTML = '';
-        }
-
-        function parseData() {
-            const rawText = document.getElementById('rawInput').value.trim();
-            if (!rawText) {
-                alert('দয়া করে আগে কিছু ডাটা পেস্ট করুন!');
-                return;
-            }
-
-            const lines = rawText.split('\n').map(l => l.trim()).filter(l => l !== '');
-            const rows = [];
-
-            lines.forEach(line => {
-                if (line.includes(',') || line.includes('\t') || line.includes('|') || line.includes(';')) {
-                    const delimiter = line.includes('\t') ? '\t' : (line.includes('|') ? '|' : (line.includes(';') ? ';' : ','));
-                    rows.push(line.split(delimiter).map(cell => cell.trim()));
-                } else {
-                    const emailMatch = line.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-                    const phoneMatch = line.match(/(?:\+88)?01[3-9]\d{8}/);
-                    
-                    let textPart = line;
-                    const email = emailMatch ? emailMatch[0] : '';
-                    const phone = phoneMatch ? phoneMatch[0] : '';
-
-                    if (email) textPart = textPart.replace(email, '');
-                    if (phone) textPart = textPart.replace(phone, '');
-
-                    textPart = textPart.replace(/নাম:|ফোন:|ইমেইল:|মোবাইল:|Name:|Phone:|Email:/gi, '').trim();
-                    rows.push([textPart, phone, email].filter((v, i) => i < 3));
-                }
-            });
-
-            renderTable(rows);
-        }
-
-        function renderTable(rows) {
-            const tbody = document.getElementById('tableBody');
-            tbody.innerHTML = '';
-            const maxCols = Math.max(...rows.map(r => r.length));
-
-            rows.forEach((row, rowIndex) => {
-                const tr = document.createElement('tr');
-                tr.className = rowIndex === 0 ? 'bg-slate-100 font-semibold' : 'hover:bg-slate-50';
-
-                for (let i = 0; i < maxCols; i++) {
-                    const td = document.createElement('td');
-                    td.contentEditable = true;
-                    td.className = 'p-3 border-r border-slate-200 last:border-r-0 focus:outline-none focus:bg-blue-50';
-                    td.innerText = row[i] || '';
-                    tr.appendChild(td);
-                }
-                tbody.appendChild(tr);
-            });
-
-            document.getElementById('previewSection').classList.remove('hidden');
-        }
-
-        function downloadExcel() {
-            const table = document.getElementById('previewTable');
-            const rows = [];
-            for (let tr of table.rows) {
-                const rowData = [];
-                for (let td of tr.cells) {
-                    rowData.push(td.innerText.trim());
-                }
-                rows.push(rowData);
-            }
-            const ws = XLSX.utils.aoa_to_sheet(rows);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "AdminSuite_Data");
-            XLSX.writeFile(wb, `AdminSuite_Data_${new Date().toISOString().slice(0,10)}.xlsx`);
-        }
-
-        // --- TOOL 2: Bulk File Renamer Logic ---
-        let selectedFiles = [];
-
-        function handleFilesSelected() {
-            const input = document.getElementById('bulkFiles');
-            selectedFiles = Array.from(input.files);
-
-            if (selectedFiles.length > 0) {
-                document.getElementById('fileCountText').innerText = `${selectedFiles.length}টি ফাইল সিলেক্ট করা হয়েছে`;
-                document.getElementById('renamePreviewSection').classList.remove('hidden');
-                updateRenamePreview();
-            }
-        }
-
-        function clearFiles() {
-            selectedFiles = [];
-            document.getElementById('bulkFiles').value = '';
-            document.getElementById('fileCountText').innerText = 'ছবি, PDF, Word, Excel বা যেকোনো ফাইল সাপোর্ট করে';
-            document.getElementById('renamePreviewSection').classList.add('hidden');
-            document.getElementById('renameTableBody').innerHTML = '';
-        }
-
-        function generateNewFileName(originalName, index) {
-            const prefix = document.getElementById('renamePrefix').value;
-            const suffix = document.getElementById('renameSuffix').value;
-            const findText = document.getElementById('renameFind').value;
-            const replaceText = document.getElementById('renameReplace').value;
-            const addNumbering = document.getElementById('addNumbering').checked;
-            const replaceSpaces = document.getElementById('replaceSpaces').checked;
-
-            const lastDotIndex = originalName.lastIndexOf('.');
-            let baseName = lastDotIndex !== -1 ? originalName.substring(0, lastDotIndex) : originalName;
-            const ext = lastDotIndex !== -1 ? originalName.substring(lastDotIndex) : '';
-
-            if (findText) {
-                baseName = baseName.split(findText).join(replaceText);
-            }
-            if (replaceSpaces) {
-                baseName = baseName.replace(/\s+/g, '_');
-            }
-
-            const numStr = addNumbering ? String(index + 1).padStart(2, '0') + '_' : '';
-            return `${prefix}${numStr}${baseName}${suffix}${ext}`;
-        }
-
-        function updateRenamePreview() {
-            if (selectedFiles.length === 0) return;
-
-            const tbody = document.getElementById('renameTableBody');
-            tbody.innerHTML = '';
-
-            selectedFiles.forEach((file, index) => {
-                const newName = generateNewFileName(file.name, index);
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50';
-
-                tr.innerHTML = `
-                    <td class="p-3 text-slate-500 font-mono text-xs">${index + 1}</td>
-                    <td class="p-3 text-slate-600 break-all">${file.name}</td>
-                    <td class="p-3 font-medium text-emerald-700 break-all">${newName}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        async function downloadRenamedZip() {
-            if (selectedFiles.length === 0) return;
-
-            const btn = document.getElementById('downloadZipBtn');
-            const originalText = btn.innerText;
-            btn.innerText = 'ZIP তৈরি হচ্ছে... অপেক্ষা করুন';
-            btn.disabled = true;
-
-            try {
-                const zip = new JSZip();
-                selectedFiles.forEach((file, index) => {
-                    const newName = generateNewFileName(file.name, index);
-                    zip.file(newName, file);
-                });
-
-                const content = await zip.generateAsync({ type: "blob" });
-                saveAs(content, `AdminSuite_Renamed_${new Date().toISOString().slice(0,10)}.zip`);
-            } catch (err) {
-                alert('ZIP ফাইল তৈরিতে সমস্যা হয়েছে!');
-                console.error(err);
-            } finally {
-                btn.innerText = originalText;
-                btn.disabled = false;
-            }
         }
     </script>
 </body>
