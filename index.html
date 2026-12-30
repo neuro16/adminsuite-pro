@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AdminSuite Pro - Smart Data to Excel</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS (Excel Export Library) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Hind Siliguri', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="bg-slate-900 text-white shadow-md">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-blue-400">AdminSuite <span class="text-white">Pro</span></h1>
+                <p class="text-xs text-slate-400">Smart Office Automation Toolkit</p>
+            </div>
+            <span class="bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs px-3 py-1 rounded-full">
+                v1.0 • Data to Excel
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-6">
+
+        <!-- Tool Card -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h2 class="text-xl font-bold text-slate-800 mb-1">র‍্যান্ডম ডাটা থেকে এক্সেল জেনারেটর</h2>
+            <p class="text-sm text-slate-500 mb-4">
+                যেকোনো এলোমেলো টেক্সট, কমা সেপারেটেড ডাটা অথবা মেসেজ নিচে পেস্ট করুন। এটি নিজে থেকে কলাম সাজিয়ে প্রিভিউ দেখাবে।
+            </p>
+
+            <textarea id="rawInput" rows="7" 
+                class="w-full p-4 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-mono bg-slate-50"
+                placeholder="উদাহরণ ১ (কমা দিয়ে):
+রহিম আহমেদ, 01711223344, rahim@mail.com, ঢাকা
+করিম হোসেন, 01812334455, karim@mail.com, নাটোর
+
+উদাহরণ ২ (র‍্যান্ডম টেক্সট):
+নাম: সাকিব আল হাসান ফোন: 01911000000 ইমেইল: shakib@mail.com
+নাম: তামিম ইকবাল ফোন: 01611000000 ইমেইল: tamin@mail.com"></textarea>
+
+            <div class="flex flex-wrap gap-3 mt-4">
+                <button onclick="parseData()" 
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium transition shadow-sm">
+                    ডাটা প্রসেস ও প্রিভিউ দেখুন
+                </button>
+                <button onclick="loadSample()" 
+                    class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition">
+                    স্যাম্পল ডাটা দিয়ে টেস্ট করুন
+                </button>
+                <button onclick="clearAll()" 
+                    class="text-red-600 hover:bg-red-50 px-4 py-2.5 rounded-lg text-sm font-medium transition ml-auto">
+                    ক্লিয়ার করুন
+                </button>
+            </div>
+        </div>
+
+        <!-- Preview & Edit Table -->
+        <div id="previewSection" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">এক্সেল প্রিভিউ (প্রয়োজনে সরাসরি এডিট করুন)</h3>
+                    <p class="text-xs text-slate-500">যেকোনো ঘরে ক্লিক করে বানান বা তথ্য ঠিক করে নিতে পারবেন।</p>
+                </div>
+                <button onclick="downloadExcel()" 
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-lg font-semibold transition shadow-sm flex items-center gap-2">
+                    <span>⬇️ Excel (.xlsx) ডাউনলোড করুন</span>
+                </button>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                <table id="previewTable" class="w-full text-sm text-left text-slate-700 border-collapse">
+                    <tbody id="tableBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+        AdminSuite Pro • Built for Fast & Accurate Office Data Automation
+    </footer>
+
+    <script>
+        function loadSample() {
+            document.getElementById('rawInput').value = 
+`নাম, ফোন, ইমেইল, শহর
+তানভীর আহমেদ, 01711223344, tanvir@example.com, ঢাকা
+সাদিয়া ইসলাম, 01819887766, sadia@example.com, চট্টগ্রাম
+মাহমুদুল হাসান, 01912334455, mahmud@example.com, নাটোর`;
+            parseData();
+        }
+
+        function clearAll() {
+            document.getElementById('rawInput').value = '';
+            document.getElementById('previewSection').classList.add('hidden');
+            document.getElementById('tableBody').innerHTML = '';
+        }
+
+        function parseData() {
+            const rawText = document.getElementById('rawInput').value.trim();
+            if (!rawText) {
+                alert('দয়া করে আগে কিছু ডাটা পেস্ট করুন!');
+                return;
+            }
+
+            const lines = rawText.split('\n').map(l => l.trim()).filter(l => l !== '');
+            const rows = [];
+
+            lines.forEach(line => {
+                // কমা, ট্যাব (|) অথবা সেমিকোলন থাকলে তা দিয়ে আলাদা করবে
+                if (line.includes(',') || line.includes('\t') || line.includes('|') || line.includes(';')) {
+                    const delimiter = line.includes('\t') ? '\t' : (line.includes('|') ? '|' : (line.includes(';') ? ';' : ','));
+                    rows.push(line.split(delimiter).map(cell => cell.trim()));
+                } else {
+                    // এলোমেলো টেক্সট থেকে ফোন ও ইমেইল আলাদা করার চেষ্টা
+                    const emailMatch = line.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+                    const phoneMatch = line.match(/(?:\+88)?01[3-9]\d{8}/);
+                    
+                    let textPart = line;
+                    const email = emailMatch ? emailMatch[0] : '';
+                    const phone = phoneMatch ? phoneMatch[0] : '';
+
+                    if (email) textPart = textPart.replace(email, '');
+                    if (phone) textPart = textPart.replace(phone, '');
+
+                    textPart = textPart.replace(/নাম:|ফোন:|ইমেইল:|মোবাইল:|Name:|Phone:|Email:/gi, '').trim();
+                    rows.push([textPart, phone, email].filter((v, i) => i < 3));
+                }
+            });
+
+            renderTable(rows);
+        }
+
+        function renderTable(rows) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            // সর্বোচ্চ কলাম সংখ্যা বের করা
+            const maxCols = Math.max(...rows.map(r => r.length));
+
+            rows.forEach((row, rowIndex) => {
+                const tr = document.createElement('tr');
+                tr.className = rowIndex === 0 ? 'bg-slate-100 font-semibold' : 'hover:bg-slate-50';
+
+                for (let i = 0; i < maxCols; i++) {
+                    const td = document.createElement('td');
+                    td.contentEditable = true;
+                    td.className = 'p-3 border-r border-slate-200 last:border-r-0 focus:outline-none focus:bg-blue-50';
+                    td.innerText = row[i] || '';
+                    tr.appendChild(td);
+                }
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('previewSection').classList.remove('hidden');
+        }
+
+        function downloadExcel() {
+            const table = document.getElementById('previewTable');
+            const rows = [];
+
+            for (let tr of table.rows) {
+                const rowData = [];
+                for (let td of tr.cells) {
+                    rowData.push(td.innerText.trim());
+                }
+                rows.push(rowData);
+            }
+
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "AdminSuite_Data");
+            
+            const fileName = `AdminSuite_Data_${new Date().toISOString().slice(0,10)}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        }
+    </script>
+</body>
+</html>
