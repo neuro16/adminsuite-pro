@@ -28,7 +28,7 @@
                 <p class="text-[11px] sm:text-xs text-slate-400">Smart Office Automation Toolkit</p>
             </div>
             <span class="bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs px-3 py-1 rounded-full whitespace-nowrap">
-                v3.0 • Dashboard
+                v4.0 • Dashboard
             </span>
         </div>
 
@@ -41,6 +41,10 @@
             <button id="btn-nav-excel" onclick="openTool('excel')" 
                 class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition">
                 📊 Data to Excel
+            </button>
+            <button id="btn-nav-word" onclick="openTool('word')" 
+                class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition">
+                📝 Text to Word
             </button>
             <button id="btn-nav-renamer" onclick="openTool('renamer')" 
                 class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition">
@@ -63,7 +67,7 @@
                 <p class="text-sm text-slate-500 mt-1">অফিসের প্রতিদিনের কাজগুলো সহজ ও দ্রুত করতে নিচের যেকোনো বাটনে ক্লিক করুন।</p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 <!-- Button Card 1: Excel -->
                 <button onclick="openTool('excel')" 
                     class="group text-left bg-white border border-slate-200 hover:border-blue-500 hover:shadow-md rounded-2xl p-6 transition flex flex-col gap-3">
@@ -77,7 +81,23 @@
                     <span class="mt-auto pt-2 text-xs font-semibold text-blue-600">ওপেন করুন →</span>
                 </button>
 
-                <!-- Button Card 2: Renamer -->
+                <!-- Button Card 2: Text to Word -->
+                <button onclick="openTool('word')" 
+                    class="group text-left bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-6 transition flex flex-col gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl group-hover:bg-indigo-600 group-hover:text-white transition">
+                        📝
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-lg font-bold text-slate-800 group-hover:text-indigo-600 transition">Text to Word (.doc)</h3>
+                            <span class="bg-indigo-100 text-indigo-700 text-[10px] font-bold px-2 py-0.5 rounded-full">NEW</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">যেকোনো বাংলা বা ইংরেজি র‍্যান্ডম লেখা পেস্ট করে সুন্দর ফরম্যাটে MS Word ফাইল বানান।</p>
+                    </div>
+                    <span class="mt-auto pt-2 text-xs font-semibold text-indigo-600">ওপেন করুন →</span>
+                </button>
+
+                <!-- Button Card 3: Renamer -->
                 <button onclick="openTool('renamer')" 
                     class="group text-left bg-white border border-slate-200 hover:border-amber-500 hover:shadow-md rounded-2xl p-6 transition flex flex-col gap-3">
                     <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl group-hover:bg-amber-500 group-hover:text-white transition">
@@ -90,7 +110,7 @@
                     <span class="mt-auto pt-2 text-xs font-semibold text-amber-600">ওপেন করুন →</span>
                 </button>
 
-                <!-- Button Card 3: Scanner -->
+                <!-- Button Card 4: Scanner -->
                 <button onclick="openTool('scanner')" 
                     class="group text-left bg-white border border-slate-200 hover:border-emerald-500 hover:shadow-md rounded-2xl p-6 transition flex flex-col gap-3">
                     <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl group-hover:bg-emerald-600 group-hover:text-white transition">
@@ -161,7 +181,95 @@
             </div>
         </section>
 
-        <!-- TOOL 2: Bulk File Renamer -->
+        <!-- TOOL 2: Random Text to Word (.doc) -->
+        <section id="tool-word" class="hidden space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex justify-between items-start gap-2 mb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800">র‍্যান্ডম টেক্সট থেকে Word (.doc) জেনারেটর</h2>
+                        <p class="text-sm text-slate-500">বাংলা, ইংরেজি বা মিশ্র যেকোনো এলোমেলো লেখা পেস্ট করে এক ক্লিকেই সাজানো Word ফাইল তৈরি করুন।</p>
+                    </div>
+                    <button onclick="openTool('home')" class="text-xs text-blue-600 hover:underline font-semibold whitespace-nowrap">← সব টুলস</button>
+                </div>
+
+                <!-- Template Selector -->
+                <div class="flex flex-wrap items-center gap-2 mb-4">
+                    <span class="text-xs font-bold text-slate-600 mr-1">ফরম্যাট বেছে নিন:</span>
+                    <button id="tpl-general" onclick="setWordTemplate('general')" 
+                        class="px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold transition shadow-sm">
+                        📄 সাধারণ ডকুমেন্ট
+                    </button>
+                    <button id="tpl-letter" onclick="setWordTemplate('letter')" 
+                        class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-100 transition">
+                        ✉️ অফিশিয়াল চিঠি / আবেদনপত্র
+                    </button>
+                    <button id="tpl-notice" onclick="setWordTemplate('notice')" 
+                        class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-100 transition">
+                        📢 অফিস নোটিশ
+                    </button>
+                </div>
+
+                <!-- Title & File Name -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ডকুমেন্টের শিরোনাম / বিষয় (ঐচ্ছিক)</label>
+                        <input type="text" id="wordTitle" oninput="updateWordPreview()" placeholder="যেমন: জরুরি সভার বিজ্ঞপ্তি বা Monthly Report" 
+                            class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Word ফাইলের নাম</label>
+                        <div class="flex items-center">
+                            <input type="text" id="wordFileName" placeholder="যেমন: Office_Document" 
+                                class="w-full p-2.5 border border-slate-300 rounded-l-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span class="bg-slate-100 text-slate-600 px-3 py-2.5 rounded-r-lg text-sm font-mono font-semibold border border-l-0 border-slate-300">.doc</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Raw Text Input -->
+                <label class="block text-xs font-semibold text-slate-600 mb-1">আপনার লেখা এখানে পেস্ট করুন (বাংলা বা ইংরেজি):</label>
+                <textarea id="wordRawInput" rows="8" oninput="updateWordPreview()"
+                    class="w-full p-4 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-slate-50 leading-relaxed"
+                    placeholder="যেকোনো বাংলা, ইংরেজি বা হোয়াটসঅ্যাপ/ইমেইল থেকে কপি করা এলোমেলো লেখা এখানে পেস্ট করুন..."></textarea>
+
+                <div class="flex flex-wrap gap-3 mt-4">
+                    <button onclick="cleanWordText()" 
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition shadow-sm">
+                        ✨ অটো স্পেস ও লাইন পরিষ্কার করুন
+                    </button>
+                    <button onclick="loadWordSample()" 
+                        class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition">
+                        স্যাম্পল লেখা দিন
+                    </button>
+                    <button onclick="clearWordTool()" 
+                        class="text-red-600 hover:bg-red-50 px-4 py-2.5 rounded-lg text-sm font-medium transition ml-auto">
+                        ক্লিয়ার করুন
+                    </button>
+                </div>
+            </div>
+
+            <!-- Word Live Preview & Download -->
+            <div id="wordPreviewSection" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">Word ডকুমেন্ট প্রিভিউ</h3>
+                        <p class="text-xs text-slate-500">ডাউনলোড করা `.doc` ফাইলটি Microsoft Word বা Google Docs-এ সরাসরি এডিট করতে পারবেন।</p>
+                    </div>
+                    <button onclick="downloadWordDoc()" 
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg font-semibold transition shadow-sm">
+                        ⬇️ Word (.doc) ডাউনলোড করুন
+                    </button>
+                </div>
+
+                <!-- Simulated A4 Paper -->
+                <div class="bg-slate-200 p-4 sm:p-6 rounded-xl overflow-x-auto">
+                    <div id="wordPaperPreview" class="bg-white shadow-md mx-auto p-6 sm:p-10 min-h-[260px] max-w-[720px] text-slate-900 leading-relaxed text-[15px]">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOOL 3: Bulk File Renamer -->
         <section id="tool-renamer" class="hidden space-y-6">
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
                 <div class="flex justify-between items-start gap-2 mb-4">
@@ -246,7 +354,7 @@
             </div>
         </section>
 
-        <!-- TOOL 3: Multi-Page Smart Scanner -->
+        <!-- TOOL 4: Multi-Page Smart Scanner -->
         <section id="tool-scanner" class="hidden space-y-6">
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
                 <div class="flex justify-between items-start gap-2 mb-4">
@@ -267,7 +375,6 @@
                 </div>
 
                 <div id="scannerWorkspace" class="hidden mt-6 space-y-6">
-                    <!-- Enhancement Controls -->
                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
                         <div class="flex flex-wrap gap-2 items-center">
                             <span class="text-xs font-bold text-slate-600 mr-2">ফিল্টার মোড:</span>
@@ -303,7 +410,6 @@
                         </div>
                     </div>
 
-                    <!-- PDF Name & Download Bar -->
                     <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end justify-between">
                         <div class="flex-1">
                             <label class="block text-xs font-bold text-blue-900 mb-1">PDF ফাইলের নাম (প্রয়োজনে পরিবর্তন করুন):</label>
@@ -348,7 +454,7 @@
     <script>
         // --- Navigation / Button Dashboard Logic ---
         function openTool(toolName) {
-            ['home', 'excel', 'renamer', 'scanner'].forEach(t => {
+            ['home', 'excel', 'word', 'renamer', 'scanner'].forEach(t => {
                 document.getElementById(`tool-${t}`).classList.add('hidden');
                 const navBtn = document.getElementById(`btn-nav-${t}`);
                 if (navBtn) {
@@ -433,7 +539,150 @@
             XLSX.writeFile(wb, `AdminSuite_Data_${new Date().toISOString().slice(0,10)}.xlsx`);
         }
 
-        // --- TOOL 2: Bulk File Renamer ---
+        // --- TOOL 2: Random Text to Word (.doc) ---
+        let currentWordTemplate = 'general';
+
+        function setWordTemplate(tpl) {
+            currentWordTemplate = tpl;
+            ['general', 'letter', 'notice'].forEach(t => {
+                const btn = document.getElementById(`tpl-${t}`);
+                if (t === tpl) {
+                    btn.className = "px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold transition shadow-sm";
+                } else {
+                    btn.className = "px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-100 transition";
+                }
+            });
+            updateWordPreview();
+        }
+
+        function cleanWordText() {
+            const input = document.getElementById('wordRawInput');
+            if (!input.value.trim()) return alert('আগে কিছু লেখা পেস্ট করুন!');
+            let text = input.value
+                .replace(/\r\n/g, '\n')
+                .replace(/[ \t]+/g, ' ')         // একাধিক স্পেসকে একটি স্পেস
+                .replace(/ *\n */g, '\n')        // লাইনের শুরু/শেষের অতিরিক্ত স্পেস বাদ
+                .replace(/\n{3,}/g, '\n\n')      // অতিরিক্ত ফাঁকা লাইন কমানো
+                .trim();
+            input.value = text;
+            updateWordPreview();
+        }
+
+        function loadWordSample() {
+            document.getElementById('wordTitle').value = 'অফিস সভার জরুরি বিজ্ঞপ্তি / Monthly Meeting Notice';
+            document.getElementById('wordFileName').value = 'Office_Notice_' + new Date().toISOString().slice(0, 10);
+            document.getElementById('wordRawInput').value = 
+`সকল কর্মকর্তা ও কর্মচারীদের অবগতির জন্য জানানো যাচ্ছে যে, আগামীকাল সকাল ১০:০০ ঘটিকায় অফিসের কনফারেন্স রুমে একটি জরুরি সমন্বয় সভা অনুষ্ঠিত হবে।
+
+All team members are requested to attend the meeting on time with their updated monthly progress report.
+
+উক্ত সভায় সকলকে যথাসময়ে উপস্থিত থাকার জন্য অনুরোধ করা হলো।`;
+            setWordTemplate('notice');
+        }
+
+        function clearWordTool() {
+            document.getElementById('wordTitle').value = '';
+            document.getElementById('wordFileName').value = '';
+            document.getElementById('wordRawInput').value = '';
+            document.getElementById('wordPreviewSection').classList.add('hidden');
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function buildWordHtmlContent() {
+            const title = document.getElementById('wordTitle').value.trim();
+            const rawText = document.getElementById('wordRawInput').value.trim();
+            const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+            const paragraphs = rawText
+                .split(/\n+/)
+                .map(p => p.trim())
+                .filter(p => p !== '')
+                .map(p => `<p style="margin: 0 0 12px 0; text-align: justify; line-height: 1.6;">${escapeHtml(p)}</p>`)
+                .join('');
+
+            if (currentWordTemplate === 'letter') {
+                return `
+                    <div style="font-family: 'Nirmala UI', 'Vrinda', 'Hind Siliguri', Arial, sans-serif; color: #111827;">
+                        <p style="margin: 0 0 18px 0;"><strong>তারিখ / Date:</strong> ${today}</p>
+                        <p style="margin: 0 0 6px 0;"><strong>বরাবর / To,</strong></p>
+                        <p style="margin: 0 0 18px 0;">কর্তৃপক্ষ / সংশ্লিষ্ট দপ্তর</p>
+                        ${title ? `<p style="margin: 0 0 16px 0;"><strong>বিষয় / Subject: ${escapeHtml(title)}</strong></p>` : ''}
+                        <p style="margin: 0 0 12px 0;">মহোদয় / Dear Sir,</p>
+                        ${paragraphs}
+                        <p style="margin: 30px 0 4px 0;">বিনীত নিবেদক / Sincerely,</p>
+                        <p style="margin: 0;">__________________________</p>
+                        <p style="margin: 4px 0 0 0; font-size: 13px; color: #4b5563;">নাম ও পদবি (Name & Designation)</p>
+                    </div>
+                `;
+            } else if (currentWordTemplate === 'notice') {
+                return `
+                    <div style="font-family: 'Nirmala UI', 'Vrinda', 'Hind Siliguri', Arial, sans-serif; color: #111827; border: 1.5px solid #334155; padding: 24px;">
+                        <h2 style="text-align: center; margin: 0 0 6px 0; font-size: 20px; text-decoration: underline;">অফিস নোটিশ / NOTICE</h2>
+                        <p style="text-align: right; margin: 0 0 16px 0; font-size: 13px;"><strong>তারিখ / Date:</strong> ${today}</p>
+                        ${title ? `<h3 style="text-align: center; margin: 0 0 18px 0; font-size: 16px; color: #0f172a;">${escapeHtml(title)}</h3>` : ''}
+                        ${paragraphs}
+                        <p style="margin: 36px 0 4px 0; text-align: right;"><strong>স্বাক্ষর / Authority Signature</strong></p>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div style="font-family: 'Nirmala UI', 'Vrinda', 'Hind Siliguri', Arial, sans-serif; color: #111827;">
+                        ${title ? `<h2 style="margin: 0 0 10px 0; font-size: 20px; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 6px;">${escapeHtml(title)}</h2>` : ''}
+                        <p style="margin: 0 0 18px 0; font-size: 12px; color: #64748b;">তারিখ / Date: ${today}</p>
+                        ${paragraphs}
+                    </div>
+                `;
+            }
+        }
+
+        function updateWordPreview() {
+            const rawText = document.getElementById('wordRawInput').value.trim();
+            const title = document.getElementById('wordTitle').value.trim();
+            const previewSec = document.getElementById('wordPreviewSection');
+
+            if (!rawText && !title) {
+                previewSec.classList.add('hidden');
+                return;
+            }
+            document.getElementById('wordPaperPreview').innerHTML = buildWordHtmlContent();
+            previewSec.classList.remove('hidden');
+        }
+
+        function downloadWordDoc() {
+            const rawText = document.getElementById('wordRawInput').value.trim();
+            if (!rawText) return alert('ডাউনলোড করার আগে কিছু লেখা লিখুন বা পেস্ট করুন!');
+
+            const content = buildWordHtmlContent();
+            const fullHtml = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office'
+                      xmlns:w='urn:schemas-microsoft-com:office:word'
+                      xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset='utf-8'>
+                    <title>AdminSuite Pro Document</title>
+                    <style>
+                        @page { size: A4; margin: 20mm; }
+                        body { font-family: 'Nirmala UI', 'Vrinda', Arial, sans-serif; font-size: 12pt; }
+                    </style>
+                </head>
+                <body>${content}</body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword' });
+            const rawName = document.getElementById('wordFileName').value.trim();
+            const finalName = (rawName ? rawName : `AdminSuite_Doc_${new Date().toISOString().slice(0,10)}`) + '.doc';
+            saveAs(blob, finalName);
+        }
+
+        // --- TOOL 3: Bulk File Renamer ---
         let selectedFiles = [];
         function handleFilesSelected() {
             selectedFiles = Array.from(document.getElementById('bulkFiles').files);
@@ -492,7 +741,7 @@
             }
         }
 
-        // --- TOOL 3: Multi-Page Smart Scanner (Fixed Over-exposure) ---
+        // --- TOOL 4: Multi-Page Smart Scanner ---
         let scannedPages = [];
         let currentScanMode = 'magic';
 
