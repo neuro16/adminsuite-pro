@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="AdminSuite Pro - 100% client-side, privacy-first office automation SaaS toolkit for Excel conversion, Word generation, bulk file renaming, and smart PDF scanning.">
+    <meta name="description" content="AdminSuite Pro - Enterprise Office Automation SaaS toolkit with AI Guide, Customer Auth & Supabase Backend.">
     <meta name="theme-color" content="#0f172a">
-    <title>AdminSuite Pro v5.0 — Enterprise Office Automation</title>
+    <title>AdminSuite Pro v6.0 — SaaS Office Automation</title>
     
-    <!-- Security Meta CSP (Basic Client-Side Hardening) -->
+    <!-- Security Meta CSP -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval';">
 
     <!-- Tailwind CSS -->
@@ -26,10 +26,11 @@
         }
     </script>
 
-    <!-- Fonts & Icons -->
+    <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js" defer></script>
@@ -37,7 +38,6 @@
 
     <style>
         body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
-        .glass-card { backdrop-filter: blur(12px); }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
@@ -48,30 +48,28 @@
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex overflow-x-hidden transition-colors duration-200">
 
-    <!-- Toast Notification Container -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-20 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
     <!-- Mobile Sidebar Overlay -->
-    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-sm transition-opacity"></div>
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-sm"></div>
 
     <!-- Sidebar Navigation -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col shadow-xl lg:shadow-none">
         <!-- Brand Header -->
         <div class="h-16 px-5 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
             <div onclick="openTool('home')" class="flex items-center gap-2.5 cursor-pointer">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-md">
-                    A
-                </div>
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-md">A</div>
                 <div>
-                    <h1 class="text-base font-bold leading-none tracking-tight text-slate-900 dark:text-white">AdminSuite <span class="text-blue-600 dark:text-blue-400">Pro</span></h1>
-                    <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">v5.0 Enterprise</span>
+                    <h1 class="text-base font-bold leading-none text-slate-900 dark:text-white">AdminSuite <span class="text-blue-600 dark:text-blue-400">Pro</span></h1>
+                    <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">v6.0 SaaS Edition</span>
                 </div>
             </div>
             <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
         </div>
 
         <!-- Navigation Menu -->
-        <nav class="flex-1 overflow-y-auto p-3 space-y-1" aria-label="Main Navigation">
+        <nav class="flex-1 overflow-y-auto p-3 space-y-1">
             <div class="px-3 pt-2 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Workspace</div>
             <button id="nav-home" onclick="openTool('home')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition">
                 <span>🏠</span> ড্যাশবোর্ড (Home)
@@ -80,35 +78,40 @@
             <div class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Automation Tools</div>
             <button id="nav-excel" onclick="openTool('excel')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
                 <span class="flex items-center gap-3"><span>📊</span> Data to Excel</span>
-                <span class="text-[10px] text-slate-400 hidden xl:inline">Alt+2</span>
             </button>
             <button id="nav-word" onclick="openTool('word')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
                 <span class="flex items-center gap-3"><span>📝</span> Text to Word</span>
-                <span class="bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold px-1.5 py-0.5 rounded">PRO</span>
             </button>
             <button id="nav-renamer" onclick="openTool('renamer')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
                 <span class="flex items-center gap-3"><span>📁</span> Bulk Renamer</span>
-                <span class="text-[10px] text-slate-400 hidden xl:inline">Alt+4</span>
             </button>
             <button id="nav-scanner" onclick="openTool('scanner')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
                 <span class="flex items-center gap-3"><span>📸</span> Smart Scanner</span>
-                <span class="text-[10px] text-slate-400 hidden xl:inline">Alt+5</span>
             </button>
 
-            <div class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">System & Security</div>
+            <div class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Account & Plans</div>
+            <button id="nav-premium" onclick="openTool('premium')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition">
+                <span class="flex items-center gap-3"><span>👑</span> প্রিমিয়াম প্ল্যান</span>
+                <span class="bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-[9px] font-bold px-1.5 py-0.5 rounded-full">SOON</span>
+            </button>
             <button id="nav-security" onclick="openTool('security')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
                 <span>🛡️</span> প্রাইভেসি ও সিকিউরিটি
             </button>
         </nav>
 
-        <!-- Privacy Footer Badge -->
-        <div class="p-3 border-t border-slate-200 dark:border-slate-800">
-            <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 rounded-xl p-3">
-                <div class="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold text-xs">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    ১০০% লোকাল প্রসেসিং
+        <!-- Auth & User Box in Sidebar -->
+        <div class="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+            <div id="sidebarUserBox" class="hidden bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/50 rounded-xl p-3">
+                <div class="flex items-center justify-between">
+                    <div class="truncate">
+                        <p id="userNameDisplay" class="text-xs font-bold text-slate-900 dark:text-white truncate">User</p>
+                        <p id="userEmailDisplay" class="text-[10px] text-slate-500 truncate">user@mail.com</p>
+                    </div>
+                    <button onclick="logoutUser()" class="text-[10px] font-bold text-red-500 hover:underline ml-2">লগআউট</button>
                 </div>
-                <p class="text-[11px] text-emerald-600/80 dark:text-emerald-300/70 mt-1 leading-snug">কোনো ফাইল সার্ভারে আপলোড হয় না। আপনার ডাটা সম্পূর্ণ নিরাপদ।</p>
+            </div>
+            <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 rounded-xl p-2.5 text-center">
+                <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">🔒 ১০০% নিরাপদ লোকাল প্রসেসিং</span>
             </div>
         </div>
     </aside>
@@ -121,108 +124,104 @@
                 <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Open menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
-                <!-- মোবাইল ভিউতে সাইটের নাম -->
-                <span onclick="openTool('home')" class="lg:hidden font-bold text-base tracking-tight text-slate-900 dark:text-white cursor-pointer whitespace-nowrap">
+                <span onclick="openTool('home')" class="lg:hidden font-bold text-base text-slate-900 dark:text-white cursor-pointer whitespace-nowrap">
                     AdminSuite <span class="text-blue-600 dark:text-blue-400">Pro</span>
                 </span>
                 <div class="hidden sm:flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-1.5 border border-transparent focus-within:border-blue-500 transition">
                     <span class="text-slate-400 mr-2 text-sm">🔍</span>
-                    <input type="text" id="globalSearch" onkeyup="filterTools(this.value)" placeholder="টুল খুঁজুন (যেমন: Excel, PDF)..." class="bg-transparent text-xs sm:text-sm focus:outline-none w-48 lg:w-64 text-slate-700 dark:text-slate-200">
+                    <input type="text" onkeyup="filterTools(this.value)" placeholder="টুল খুঁজুন (Excel, PDF)..." class="bg-transparent text-xs sm:text-sm focus:outline-none w-44 lg:w-60 text-slate-700 dark:text-slate-200">
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3">
-                <button onclick="toggleDarkMode()" title="Toggle Theme (Alt+D)" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition text-sm">
+            <div class="flex items-center gap-2">
+                <button onclick="toggleDarkMode()" title="Theme Toggle" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm transition">
                     <span id="themeIcon">🌙</span>
                 </button>
-                <a href="https://mdrakibhasanneuron.vercel.app" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-slate-900 dark:bg-blue-600 text-white hover:opacity-90 transition">
-                    <span>👨‍💻</span> Developer CV
-                </a>
+                <button id="authHeaderBtn" onclick="openAuthModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm whitespace-nowrap">
+                    লগইন / সাইনআপ
+                </button>
             </div>
         </header>
 
-        <!-- Dynamic Main Content -->
+        <!-- Main Content -->
         <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
 
             <!-- VIEW 1: HOME DASHBOARD -->
             <section id="tool-home" class="animate-fade-in space-y-6">
+                <!-- Premium Coming Soon Top Strip -->
+                <div onclick="openTool('premium')" class="cursor-pointer bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white rounded-2xl p-3.5 px-5 flex flex-wrap items-center justify-between gap-2 shadow-md hover:opacity-95 transition">
+                    <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+                        <span>👑</span>
+                        <span>AdminSuite Pro প্রিমিয়াম ভার্সন শীঘ্রই আসছে! (ক্লাউড ব্যাকআপ, আনলিমিটেড OCR ও টিম শেয়ারিং)</span>
+                    </div>
+                    <span class="bg-white/20 px-3 py-1 rounded-full text-[11px] font-bold">বিস্তারিত দেখুন →</span>
+                </div>
+
                 <!-- Hero Banner -->
-                <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg relative overflow-hidden">
-                    <div class="relative z-10 max-w-2xl">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-blue-200 mb-4">
-                            ✨ Zero-Upload Architecture • Enterprise Ready
+                <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+                    <div class="max-w-2xl">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-blue-200 mb-3">
+                            ✨ SaaS Edition • Supabase Backend Ready
                         </span>
-                        <h2 class="text-2xl sm:text-3xl font-bold leading-tight">অফিসের দৈনন্দিন কাজ করুন <span class="text-blue-400">দ্রুত, নির্ভুল ও নিরাপদে</span></h2>
-                        <p class="text-sm text-slate-300 mt-2">নন-টেকনিক্যাল অফিস অ্যাডমিনদের জন্য তৈরি অল-ইন-ওয়ান ব্রাউজার অটোমেশন সুইট। কোনো সফটওয়্যার ইনস্টল বা সার্ভারে ডাটা আপলোডের ঝামেলা নেই।</p>
+                        <h2 class="text-2xl sm:text-3xl font-bold leading-tight">অফিসের কাজ করুন <span class="text-blue-400">দ্রুত, নির্ভুল ও নিরাপদে</span></h2>
+                        <p class="text-sm text-slate-300 mt-2">আপনার ফ্রি অ্যাকাউন্ট খুলে ক্লাউড হিস্ট্রি সেভ রাখুন অথবা কোনো প্রশ্ন থাকলে নিচের <strong>AI গাইড</strong>-এ ক্লিক করুন।</p>
                         <div class="flex flex-wrap gap-3 mt-5">
-                            <button onclick="openTool('excel')" class="bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow-md">শুরু করুন →</button>
-                            <button onclick="openTool('security')" class="bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition border border-white/15">সিকিউরিটি রিপোর্ট</button>
+                            <button onclick="openTool('excel')" class="bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition">শুরু করুন →</button>
+                            <button onclick="toggleAiGuide(true)" class="bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl border border-white/15 transition">🤖 এআই গাইড ওপেন করুন</button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Tool Grid -->
+                <!-- Tools Grid -->
                 <div>
                     <h3 class="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4">সকল অটোমেশন টুলস (৪টি)</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-                        <!-- Excel Card -->
-                        <button onclick="openTool('excel')" data-search="excel data csv tsv xlsx" class="tool-card group text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 rounded-2xl p-6 transition shadow-sm hover:shadow-md flex flex-col gap-3">
+                        <button onclick="openTool('excel')" data-search="excel data csv" class="tool-card group text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 rounded-2xl p-6 transition shadow-sm flex flex-col gap-3">
                             <div class="flex justify-between items-start w-full">
-                                <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center text-2xl group-hover:scale-105 transition">📊</div>
-                                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">CSV / XLSX</span>
+                                <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-2xl flex items-center justify-center">📊</div>
+                                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">CSV / XLSX</span>
                             </div>
-                            <div>
-                                <h4 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">Data to Excel Pro</h4>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">এলোমেলো টেক্সট বা CSV পেস্ট করে ডুপ্লিকেট বাদ দিন, Formula Injection সুরক্ষাসহ Excel শিট ডাউনলোড করুন।</p>
-                            </div>
+                            <h4 class="text-lg font-bold group-hover:text-blue-600">Data to Excel Pro</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">এলোমেলো টেক্সট বা CSV পেস্ট করে Excel শিট তৈরি করুন।</p>
                         </button>
 
-                        <!-- Word Card -->
-                        <button onclick="openTool('word')" data-search="word doc docx letter notice bangla" class="tool-card group text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 rounded-2xl p-6 transition shadow-sm hover:shadow-md flex flex-col gap-3">
+                        <button onclick="openTool('word')" data-search="word doc letter notice" class="tool-card group text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 rounded-2xl p-6 transition shadow-sm flex flex-col gap-3">
                             <div class="flex justify-between items-start w-full">
-                                <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-2xl group-hover:scale-105 transition">📝</div>
+                                <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 text-2xl flex items-center justify-center">📝</div>
                                 <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300">Bangla Ready</span>
                             </div>
-                            <div>
-                                <h4 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">Text to Word Generator</h4>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">যেকোনো বাংলা/ইংরেজি লেখা পেস্ট করে চিঠি, নোটিশ বা রিপোর্ট ফরম্যাটে Word (.doc) ফাইল তৈরি করুন।</p>
-                            </div>
+                            <h4 class="text-lg font-bold group-hover:text-indigo-600">Text to Word Generator</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">বাংলা/ইংরেজি লেখা দিয়ে চিঠি, নোটিশ ও রিপোর্ট (.doc) বানান।</p>
                         </button>
 
-                        <!-- Renamer Card -->
-                        <button onclick="openTool('renamer')" data-search="bulk file rename zip batch" class="tool-card group text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500 rounded-2xl p-6 transition shadow-sm hover:shadow-md flex flex-col gap-3">
+                        <button onclick="openTool('renamer')" data-search="bulk file rename zip" class="tool-card group text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500 rounded-2xl p-6 transition shadow-sm flex flex-col gap-3">
                             <div class="flex justify-between items-start w-full">
-                                <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center text-2xl group-hover:scale-105 transition">📁</div>
-                                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Batch ZIP</span>
+                                <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-2xl flex items-center justify-center">📁</div>
+                                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">Batch ZIP</span>
                             </div>
-                            <div>
-                                <h4 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition">Bulk File Renamer</h4>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">ড্র্যাগ-এন্ড-ড্রপ, ডুপ্লিকেট ফাইলনেম ডিটেকশন, তারিখ ও সিরিয়াল নম্বরসহ একসাথে রিনেম করে ZIP এক্সপোর্ট করুন।</p>
-                            </div>
+                            <h4 class="text-lg font-bold group-hover:text-amber-600">Bulk File Renamer</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">একসাথে অনেকগুলো ফাইল সিরিয়াল অনুযায়ী রিনেম করে ZIP নিন।</p>
                         </button>
 
-                        <!-- Scanner Card -->
-                        <button onclick="openTool('scanner')" data-search="scanner pdf ocr image filter camscanner" class="tool-card group text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 rounded-2xl p-6 transition shadow-sm hover:shadow-md flex flex-col gap-3">
+                        <button onclick="openTool('scanner')" data-search="scanner pdf image" class="tool-card group text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 rounded-2xl p-6 transition shadow-sm flex flex-col gap-3">
                             <div class="flex justify-between items-start w-full">
-                                <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl group-hover:scale-105 transition">📸</div>
-                                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300">Multi-page PDF</span>
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-2xl flex items-center justify-center">📸</div>
+                                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300">PDF</span>
                             </div>
-                            <div>
-                                <h4 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">Smart Document Scanner</h4>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Magic Color, B&W ফিল্টার, রোটেশন ও কন্ট্রাস্ট কন্ট্রোলসহ স্পষ্ট A4 PDF তৈরি করুন।</p>
-                            </div>
+                            <h4 class="text-lg font-bold group-hover:text-emerald-600">Smart Document Scanner</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">ডকুমেন্টের ছবি পরিষ্কার করে মাল্টি-পেজ A4 PDF বানান।</p>
                         </button>
                     </div>
                 </div>
 
-                <!-- Recent Activity -->
+                <!-- Activity Log -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-                    <div class="flex justify-between items-center mb-3">
-                        <h3 class="text-sm font-bold text-slate-800 dark:text-white">সাম্প্রতিক কার্যক্রম (Local Session Log)</h3>
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-sm font-bold">সাম্প্রতিক কার্যক্রম (Backend Synced Log)</h3>
                         <button onclick="clearLogs()" class="text-xs text-slate-400 hover:text-red-500">ক্লিয়ার</button>
                     </div>
-                    <ul id="activityLog" class="text-xs text-slate-500 dark:text-slate-400 space-y-2">
-                        <li>• সিস্টেম রেডি। কোনো কার্যক্রম এখনো রেকর্ড হয়নি।</li>
+                    <ul id="activityLog" class="text-xs text-slate-500 dark:text-slate-400 space-y-1.5">
+                        <li>• সিস্টেম রেডি। লগইন করে কার্যক্রম সেভ রাখুন।</li>
                     </ul>
                 </div>
             </section>
@@ -230,478 +229,420 @@
             <!-- VIEW 2: DATA TO EXCEL -->
             <section id="tool-excel" class="hidden animate-fade-in space-y-5">
                 <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
-                    <div class="flex flex-wrap justify-between items-start gap-2 mb-4">
-                        <div>
-                            <h2 class="text-xl font-bold text-slate-900 dark:text-white">Data to Excel Pro</h2>
-                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">কমা/ট্যাব সেপারেটেড ডাটা, CSV ফাইল বা মেসেজ পেস্ট করুন।</p>
-                        </div>
-                        <label class="cursor-pointer bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold px-3 py-2 rounded-xl transition">
-                            📂 CSV/TSV ফাইল ইমপোর্ট
-                            <input type="file" accept=".csv,.tsv,.txt" class="hidden" onchange="importCsvFile(event)">
-                        </label>
+                    <div class="flex justify-between items-start mb-3">
+                        <h2 class="text-xl font-bold">Data to Excel Pro</h2>
+                        <label class="cursor-pointer bg-slate-100 dark:bg-slate-800 text-xs font-semibold px-3 py-2 rounded-xl">📂 CSV ইমপোর্ট<input type="file" accept=".csv,.tsv,.txt" class="hidden" onchange="importCsvFile(event)"></label>
                     </div>
-
-                    <textarea id="rawInput" rows="6" class="w-full p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="রহিম, 01711223344, rahim@mail.com, ঢাকা&#10;করিম, 01812334455, karim@mail.com, নাটোর"></textarea>
-
-                    <div class="flex flex-wrap items-center gap-3 mt-4">
-                        <button onclick="parseData()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition">প্রসেস ও প্রিভিউ</button>
-                        <button onclick="removeDuplicates()" class="bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-semibold px-4 py-2.5 rounded-xl transition">ডুপ্লিকেট বাদ দিন</button>
-                        <button onclick="loadSampleExcel()" class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold px-4 py-2.5 rounded-xl transition">স্যাম্পল</button>
-                        <button onclick="clearExcel()" class="text-red-500 text-xs font-semibold px-3 py-2 ml-auto">ক্লিয়ার</button>
+                    <textarea id="rawInput" rows="6" class="w-full p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="রহিম, 01711223344, ঢাকা&#10;করিম, 01812334455, নাটোর"></textarea>
+                    <div class="flex flex-wrap gap-3 mt-4">
+                        <button onclick="parseData()" class="bg-blue-600 text-white text-xs font-semibold px-5 py-2.5 rounded-xl">প্রসেস ও প্রিভিউ</button>
+                        <button onclick="removeDuplicates()" class="bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-semibold px-4 py-2.5 rounded-xl">ডুপ্লিকেট বাদ</button>
+                        <button onclick="loadSampleExcel()" class="bg-slate-100 dark:bg-slate-800 text-xs font-semibold px-4 py-2.5 rounded-xl">স্যাম্পল</button>
                     </div>
                 </div>
-
-                <div id="excelPreviewCard" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
-                    <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-                        <span class="text-xs font-bold text-slate-500 uppercase" id="excelStats">0 টি সারি</span>
+                <div id="excelPreviewCard" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <div class="flex justify-between items-center mb-3">
+                        <span id="excelStats" class="text-xs font-bold text-slate-500">0 সারি</span>
                         <div class="flex gap-2">
-                            <button onclick="exportData('csv')" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">⬇️ CSV</button>
-                            <button onclick="exportData('xlsx')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">⬇️ Excel (.xlsx)</button>
+                            <button onclick="exportData('csv')" class="bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-xl">⬇️ CSV</button>
+                            <button onclick="exportData('xlsx')" class="bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-xl">⬇️ Excel</button>
                         </div>
                     </div>
-                    <div class="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl">
-                        <table id="excelTable" class="w-full text-sm text-left border-collapse">
-                            <tbody id="excelTableBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
-                        </table>
-                    </div>
+                    <div class="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl"><table id="excelTable" class="w-full text-sm text-left"><tbody id="excelTableBody"></tbody></table></div>
                 </div>
             </section>
 
             <!-- VIEW 3: TEXT TO WORD -->
             <section id="tool-word" class="hidden animate-fade-in space-y-5">
                 <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
-                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">Text to Word Generator</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">বাংলা ও ইংরেজি ফরম্যাটেড ডকুমেন্ট তৈরি করুন।</p>
-
-                    <div class="flex flex-wrap gap-2 mb-4">
-                        <button id="wt-general" onclick="setWordTpl('general')" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">সাধারণ ডকুমেন্ট</button>
-                        <button id="wt-letter" onclick="setWordTpl('letter')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">অফিশিয়াল চিঠি</button>
-                        <button id="wt-notice" onclick="setWordTpl('notice')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">অফিস নোটিশ</button>
+                    <h2 class="text-xl font-bold mb-3">Text to Word Generator</h2>
+                    <div class="flex gap-2 mb-3">
+                        <button id="wt-general" onclick="setWordTpl('general')" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">সাধারণ</button>
+                        <button id="wt-letter" onclick="setWordTpl('letter')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">চিঠি</button>
+                        <button id="wt-notice" onclick="setWordTpl('notice')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">নোটিশ</button>
                     </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-                        <input type="text" id="wTitle" oninput="renderWordPreview()" placeholder="শিরোনাম / বিষয়..." class="p-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                        <input type="text" id="wHeader" oninput="renderWordPreview()" placeholder="হেডার / প্রতিষ্ঠানের নাম (ঐচ্ছিক)" class="p-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                    </div>
-
-                    <textarea id="wBody" rows="7" oninput="renderWordPreview()" class="w-full p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="বাংলা বা ইংরেজি লেখা এখানে পেস্ট করুন..."></textarea>
-
-                    <div class="flex flex-wrap gap-3 mt-4 items-center">
-                        <button onclick="cleanWordText()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">✨ অটো ক্লিনআপ</button>
-                        <button onclick="downloadWord()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition ml-auto">⬇️ Word (.doc) ডাউনলোড</button>
+                    <input type="text" id="wTitle" oninput="renderWordPreview()" placeholder="শিরোনাম / বিষয়..." class="w-full p-2.5 mb-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-sm">
+                    <textarea id="wBody" rows="6" oninput="renderWordPreview()" class="w-full p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-sm" placeholder="বাংলা বা ইংরেজি লেখা পেস্ট করুন..."></textarea>
+                    <div class="flex gap-3 mt-4">
+                        <button onclick="cleanWordText()" class="bg-indigo-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl">✨ ক্লিনআপ</button>
+                        <button onclick="downloadWord()" class="bg-emerald-600 text-white text-xs font-semibold px-5 py-2.5 rounded-xl ml-auto">⬇️ Word (.doc)</button>
                     </div>
                 </div>
-
-                <div class="bg-slate-200 dark:bg-slate-800 p-4 sm:p-6 rounded-2xl overflow-x-auto">
-                    <div id="wordPreviewBox" class="bg-white text-slate-900 shadow-lg mx-auto p-6 sm:p-10 max-w-[700px] min-h-[200px] rounded">
-                        <p class="text-slate-400 text-center text-sm">এখানে আপনার ডকুমেন্টের প্রিভিউ দেখা যাবে...</p>
-                    </div>
-                </div>
+                <div class="bg-slate-200 dark:bg-slate-800 p-4 rounded-2xl"><div id="wordPreviewBox" class="bg-white text-slate-900 shadow p-6 max-w-[700px] mx-auto rounded text-sm">প্রিভিউ...</div></div>
             </section>
 
             <!-- VIEW 4: BULK FILE RENAMER -->
             <section id="tool-renamer" class="hidden animate-fade-in space-y-5">
                 <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
-                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">Bulk File Renamer</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">সর্বোচ্চ ৫০টি ফাইল (প্রতি ফাইল সর্বোচ্চ ২৫MB) নিরাপদে রিনেম করে ZIP ডাউনলোড করুন।</p>
-
-                    <div id="dropZone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center bg-slate-50 dark:bg-slate-950/50 hover:border-amber-500 transition cursor-pointer" onclick="document.getElementById('bulkInput').click()">
+                    <h2 class="text-xl font-bold mb-3">Bulk File Renamer</h2>
+                    <div id="dropZone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center cursor-pointer" onclick="document.getElementById('bulkInput').click()">
                         <input type="file" id="bulkInput" multiple class="hidden" onchange="handleRenameFiles(this.files)">
-                        <span class="text-3xl">📦</span>
-                        <p class="text-sm font-semibold text-amber-600 dark:text-amber-400 mt-2">ক্লিক করুন অথবা ফাইল এখানে ড্র্যাগ-এন্ড-ড্রপ করুন</p>
-                        <p id="renameStatus" class="text-xs text-slate-400 mt-1">কোনো ফাইল সিলেক্ট করা হয়নি</p>
+                        <p class="text-sm font-semibold text-amber-600">📦 ফাইল সিলেক্ট বা ড্র্যাগ-ড্রপ করুন</p>
+                        <p id="renameStatus" class="text-xs text-slate-400 mt-1">সর্বোচ্চ ৫০টি ফাইল</p>
                     </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
-                        <input type="text" id="rPrefix" oninput="renderRenameTable()" placeholder="Prefix (শুরুতে)" class="p-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-xs">
-                        <input type="text" id="rSuffix" oninput="renderRenameTable()" placeholder="Suffix (শেষে)" class="p-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-xs">
-                        <input type="text" id="rFind" oninput="renderRenameTable()" placeholder="Find (খুঁজুন)" class="p-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-xs">
-                        <input type="text" id="rReplace" oninput="renderRenameTable()" placeholder="Replace (বদলান)" class="p-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-xs">
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-4 mt-4 text-xs">
-                        <label class="flex items-center gap-2"><input type="checkbox" id="rNum" onchange="renderRenameTable()" checked> সিরিয়াল নম্বর (01, 02)</label>
-                        <label class="flex items-center gap-2"><input type="checkbox" id="rDate" onchange="renderRenameTable()"> আজকের তারিখ যুক্ত করুন</label>
-                        <button onclick="resetRenamer()" class="text-red-500 font-semibold ml-auto">রিসেট (Undo)</button>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+                        <input id="rPrefix" oninput="renderRenameTable()" placeholder="Prefix" class="p-2 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-xs">
+                        <input id="rSuffix" oninput="renderRenameTable()" placeholder="Suffix" class="p-2 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-xs">
+                        <input id="rFind" oninput="renderRenameTable()" placeholder="Find" class="p-2 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-xs">
+                        <input id="rReplace" oninput="renderRenameTable()" placeholder="Replace" class="p-2 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-xs">
                     </div>
                 </div>
-
-                <div id="renameTableWrap" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-                    <div class="flex justify-between items-center mb-3">
-                        <h3 class="text-sm font-bold">রিনেম প্রিভিউ</h3>
-                        <button onclick="downloadSafeZip()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">📦 নিরাপদ ZIP ডাউনলোড</button>
-                    </div>
-                    <div class="overflow-x-auto max-h-64 border border-slate-200 dark:border-slate-700 rounded-xl">
-                        <table class="w-full text-xs text-left">
-                            <thead class="bg-slate-100 dark:bg-slate-800"><tr><th class="p-2.5">আগের নাম</th><th class="p-2.5">নতুন (স্যানিটাইজড) নাম</th></tr></thead>
-                            <tbody id="renameTbody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
-                        </table>
-                    </div>
+                <div id="renameTableWrap" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+                    <button onclick="downloadSafeZip()" class="bg-amber-600 text-white text-xs font-semibold px-4 py-2 rounded-xl mb-3">📦 ZIP ডাউনলোড</button>
+                    <table class="w-full text-xs text-left"><tbody id="renameTbody"></tbody></table>
                 </div>
             </section>
 
             <!-- VIEW 5: SMART SCANNER -->
             <section id="tool-scanner" class="hidden animate-fade-in space-y-5">
                 <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
-                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">Smart Document Scanner</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">একাধিক ছবি তুলে স্পষ্ট A4 PDF তৈরি করুন।</p>
-
-                    <label class="block border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center bg-slate-50 dark:bg-slate-950/50 hover:border-emerald-500 cursor-pointer transition">
+                    <h2 class="text-xl font-bold mb-3">Smart Document Scanner</h2>
+                    <label class="block border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center cursor-pointer">
                         <input type="file" accept="image/*" multiple class="hidden" onchange="handleScanUpload(event)">
-                        <span class="text-3xl">📸</span>
-                        <p class="text-sm font-semibold text-emerald-600 dark:text-emerald-400 mt-1">ডকুমেন্টের ছবি সিলেক্ট করুন</p>
+                        <p class="text-sm font-semibold text-emerald-600">📸 ছবি সিলেক্ট করুন</p>
                     </label>
-
-                    <div id="scanControls" class="hidden mt-5 space-y-4">
-                        <div class="flex flex-wrap gap-2">
-                            <button onclick="setScanFilter('magic')" class="scan-btn px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Magic Color</button>
-                            <button onclick="setScanFilter('bw')" class="scan-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">B&W Scan</button>
-                            <button onclick="setScanFilter('original')" class="scan-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Original</button>
-                            <button onclick="downloadScannedPdf()" class="ml-auto bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">📄 PDF ডাউনলোড</button>
+                    <div id="scanControls" class="hidden mt-4 space-y-3">
+                        <div class="flex gap-2">
+                            <button onclick="setScanFilter('magic')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs">Magic</button>
+                            <button onclick="setScanFilter('bw')" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs">B&W</button>
+                            <button onclick="downloadScannedPdf()" class="ml-auto bg-blue-600 text-white text-xs font-semibold px-4 py-1.5 rounded-xl">📄 PDF ডাউনলোড</button>
                         </div>
-                        <div class="grid grid-cols-2 gap-4 text-xs">
-                            <label>Brightness <input type="range" id="sBright" min="-50" max="50" value="5" oninput="refreshScans()" class="w-full accent-emerald-600"></label>
-                            <label>Contrast <input type="range" id="sContrast" min="-20" max="70" value="15" oninput="refreshScans()" class="w-full accent-emerald-600"></label>
-                        </div>
-                        <div id="scanGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4"></div>
+                        <div id="scanGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- VIEW 6: SECURITY & PRIVACY AUDIT -->
-            <section id="tool-security" class="hidden animate-fade-in space-y-5">
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
-                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">🛡️ সিকিউরিটি ও প্রাইভেসি আর্কিটেকচার</h2>
-                    <p class="text-sm text-slate-600 dark:text-slate-300">AdminSuite Pro সম্পূর্ণরূপে <strong>Client-Side Execution</strong> মডেলে তৈরি। কোনো ডাটাবেস বা ব্যাকএন্ড সার্ভারে আপনার ফাইল পাঠানো হয় না।</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                        <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50">
-                            <h4 class="font-bold text-emerald-700 dark:text-emerald-400">✅ Excel Formula Injection Protection</h4>
-                            <p class="text-slate-600 dark:text-slate-300 mt-1">সেলের শুরুতে <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code> থাকলে স্বয়ংক্রিয়ভাবে নিরাপদ টেক্সটে রূপান্তরিত হয়।</p>
-                        </div>
-                        <div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50">
-                            <h4 class="font-bold text-blue-700 dark:text-blue-400">✅ Safe Filenames & ZIP Limits</h4>
-                            <p class="text-slate-600 dark:text-slate-300 mt-1">Path Traversal (<code>../</code>) রোধে ফাইলনেম স্যানিটাইজেশন এবং ২৫MB ফাইল সাইজ লিমিট সক্রিয়।</p>
-                        </div>
-                        <div class="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/50">
-                            <h4 class="font-bold text-indigo-700 dark:text-indigo-400">✅ XSS Mitigation</h4>
-                            <p class="text-slate-600 dark:text-slate-300 mt-1">সকল ইউজার ইনপুট HTML Escaping-এর মাধ্যমে প্রিভিউ করা হয়।</p>
-                        </div>
-                        <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50">
-                            <h4 class="font-bold text-amber-700 dark:text-amber-400">✅ Zero Server Storage</h4>
-                            <p class="text-slate-600 dark:text-slate-300 mt-1">ব্রাউজার ট্যাব বন্ধ করলেই মেমোরিতে থাকা সব অস্থায়ী ফাইল স্বয়ংক্রিয়ভাবে মুছে যায়।</p>
-                        </div>
+            <!-- VIEW 6: PREMIUM COMING SOON -->
+            <section id="tool-premium" class="hidden animate-fade-in space-y-6">
+                <div class="text-center max-w-xl mx-auto">
+                    <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">🚀 Coming Soon</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold mt-3">AdminSuite <span class="text-amber-500">Premium</span></h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">শীঘ্রই আসছে আরও শক্তিশালী ফিচার—অফিস ও টিমের কাজের গতি বাড়াতে।</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl mx-auto">
+                    <!-- Free Plan -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4">
+                        <h3 class="text-lg font-bold">ফ্রি প্ল্যান (Current)</h3>
+                        <p class="text-3xl font-bold">৳০ <span class="text-xs font-normal text-slate-400">/ চিরদিন</span></p>
+                        <ul class="text-xs space-y-2 text-slate-600 dark:text-slate-300">
+                            <li>✅ Data to Excel / CSV</li>
+                            <li>✅ Text to Word (.doc)</li>
+                            <li>✅ Bulk File Renamer (৫০ ফাইল)</li>
+                            <li>✅ Smart PDF Scanner</li>
+                            <li>✅ ১০০% লোকাল প্রাইভেসি</li>
+                        </ul>
                     </div>
+                    <!-- Pro Plan -->
+                    <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white border-2 border-amber-500 rounded-3xl p-6 space-y-4 shadow-xl relative overflow-hidden">
+                        <span class="absolute top-4 right-4 bg-amber-500 text-slate-950 text-[10px] font-bold px-2.5 py-0.5 rounded-full">আসছে</span>
+                        <h3 class="text-lg font-bold text-amber-400">👑 Pro প্ল্যান</h3>
+                        <p class="text-3xl font-bold">৳১৯৯ <span class="text-xs font-normal text-slate-300">/ মাস (সম্ভাব্য)</span></p>
+                        <ul class="text-xs space-y-2 text-slate-200">
+                            <li>⭐ আনলিমিটেড বাংলা OCR (ছবি থেকে লেখা)</li>
+                            <li>⭐ এআই অটো লেটার ও রিপোর্ট রাইটার</li>
+                            <li>⭐ ক্লাউড হিস্ট্রি ও ফাইল ব্যাকআপ</li>
+                            <li>⭐ আসল `.docx` জেনারেটর ও কাস্টম লোগো</li>
+                            <li>⭐ প্রায়োরিটি সাপোর্ট</li>
+                        </ul>
+                        <button onclick="openAuthModal()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs py-2.5 rounded-xl transition">প্রি-রেজিস্ট্রেশন করুন (লগইন)</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 7: SECURITY -->
+            <section id="tool-security" class="hidden animate-fade-in">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-3">
+                    <h2 class="text-xl font-bold">🛡️ প্রাইভেসি ও ব্যাকএন্ড সিকিউরিটি</h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-300">আপনার সকল ফাইল লোকাল ব্রাউজারে প্রসেস হয়। শুধুমাত্র লগইন ও অ্যাক্টিভিটি লগ নিরাপদভাবে ব্যাকএন্ড (Supabase)-এ সংরক্ষিত হয়।</p>
                 </div>
             </section>
 
         </main>
     </div>
 
+    <!-- CUSTOMER AUTH MODAL (LOGIN / SIGNUP) -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-fade-in space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 id="authTitle" class="text-lg font-bold">কাস্টমার লগইন</h3>
+                <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <p class="text-xs text-slate-500">আপনার ডাটা ও প্রিমিয়াম আপডেট পেতে লগইন বা সাইনআপ করুন।</p>
+            <input type="text" id="authName" placeholder="আপনার পূর্ণ নাম (সাইনআপের জন্য)" class="hidden w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-sm">
+            <input type="email" id="authEmail" placeholder="ইমেইল অ্যাড্রেস" class="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-sm">
+            <input type="password" id="authPass" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" class="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-950 text-sm">
+            <button onclick="handleAuthSubmit()" id="authSubmitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">লগইন করুন</button>
+            <p class="text-center text-xs text-slate-500">
+                <span id="authToggleText">অ্যাকাউন্ট নেই?</span>
+                <button onclick="toggleAuthMode()" id="authToggleBtn" class="text-blue-600 font-bold hover:underline ml-1">সাইনআপ করুন</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- FLOATING AI GUIDE ASSISTANT -->
+    <button onclick="toggleAiGuide()" class="fixed bottom-5 right-5 z-40 bg-gradient-to-r from-blue-600 to-indigo-600 hover:scale-105 text-white px-4 py-3 rounded-full shadow-2xl flex items-center gap-2 font-bold text-xs sm:text-sm transition">
+        <span>🤖</span> এআই গাইড
+    </button>
+
+    <div id="aiGuideBox" class="fixed bottom-20 right-5 z-40 hidden w-80 max-w-[90vw] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-fade-in">
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="text-lg">🤖</span>
+                <div>
+                    <p class="text-xs font-bold leading-none">AdminSuite AI গাইড</p>
+                    <p class="text-[10px] text-blue-100">সর্বদা সহায়তায় প্রস্তুত</p>
+                </div>
+            </div>
+            <button onclick="toggleAiGuide(false)" class="text-white/80 hover:text-white">✕</button>
+        </div>
+        <div id="aiChatMessages" class="p-4 h-64 overflow-y-auto space-y-3 text-xs bg-slate-50 dark:bg-slate-950">
+            <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-none shadow-sm">
+                হ্যালো! 👋 আমি আপনার <strong>AI গাইড</strong>। নিচের যেকোনো বাটনে ক্লিক করুন অথবা বাংলায় প্রশ্ন লিখুন:
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+                <button onclick="askAi('excel')" class="bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-full font-semibold">Excel কীভাবে বানাবো?</button>
+                <button onclick="askAi('word')" class="bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-full font-semibold">Word ফাইল?</button>
+                <button onclick="askAi('premium')" class="bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 px-2.5 py-1 rounded-full font-semibold">প্রিমিয়াম কবে আসবে?</button>
+                <button onclick="askAi('login')" class="bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 rounded-full font-semibold">লগইন সুবিধা কী?</button>
+            </div>
+        </div>
+        <div class="p-2.5 border-t border-slate-200 dark:border-slate-800 flex gap-2 bg-white dark:bg-slate-900">
+            <input id="aiUserInput" onkeypress="if(event.key==='Enter') sendAiInput()" placeholder="এখানে প্রশ্ন লিখুন..." class="flex-1 text-xs p-2 rounded-xl bg-slate-100 dark:bg-slate-800 focus:outline-none">
+            <button onclick="sendAiInput()" class="bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-xl">পাঠান</button>
+        </div>
+    </div>
+
     <script>
-        // --- Core UI & Helpers ---
-        function showToast(msg, type = 'success') {
-            const box = document.getElementById('toastContainer');
-            const el = document.createElement('div');
-            const colors = type === 'error' ? 'bg-red-600 text-white' : (type === 'info' ? 'bg-blue-600 text-white' : 'bg-emerald-600 text-white');
-            el.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold animate-fade-in pointer-events-auto flex items-center justify-between gap-2`;
-            el.innerHTML = `<span>${escapeHtml(msg)}</span><button onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100">✕</button>`;
-            box.appendChild(el);
-            setTimeout(() => el.remove(), 3500);
+        // ==========================================
+        // 1. SUPABASE BACKEND CONFIGURATION
+        // আপনার Supabase URL ও Anon Key এখানে বসান
+        // ==========================================
+        const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+        const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY';
+        const isSupabaseReady = SUPABASE_URL.startsWith('https://') && SUPABASE_KEY.length > 20;
+        const db = isSupabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+        let isSignupMode = false;
+        let currentUser = JSON.parse(localStorage.getItem('as_user') || 'null');
+
+        function updateAuthUI() {
+            const btn = document.getElementById('authHeaderBtn');
+            const box = document.getElementById('sidebarUserBox');
+            if (currentUser) {
+                btn.innerText = '👤 ' + (currentUser.name || 'Account');
+                btn.onclick = () => openTool('premium');
+                box.classList.remove('hidden');
+                document.getElementById('userNameDisplay').innerText = currentUser.name || 'Customer';
+                document.getElementById('userEmailDisplay').innerText = currentUser.email;
+            } else {
+                btn.innerText = 'লগইন / সাইনআপ';
+                btn.onclick = openAuthModal;
+                box.classList.add('hidden');
+            }
+        }
+        updateAuthUI();
+
+        function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
+        function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+        function toggleAuthMode() {
+            isSignupMode = !isSignupMode;
+            document.getElementById('authTitle').innerText = isSignupMode ? 'নতুন অ্যাকাউন্ট খুলুন' : 'কাস্টমার লগইন';
+            document.getElementById('authName').classList.toggle('hidden', !isSignupMode);
+            document.getElementById('authSubmitBtn').innerText = isSignupMode ? 'সাইনআপ করুন' : 'লগইন করুন';
+            document.getElementById('authToggleText').innerText = isSignupMode ? 'অ্যাকাউন্ট আছে?' : 'অ্যাকাউন্ট নেই?';
+            document.getElementById('authToggleBtn').innerText = isSignupMode ? 'লগইন করুন' : 'সাইনআপ করুন';
         }
 
-        function logActivity(action) {
+        async function handleAuthSubmit() {
+            const name = document.getElementById('authName').value.trim();
+            const email = document.getElementById('authEmail').value.trim();
+            const pass = document.getElementById('authPass').value.trim();
+            if (!email || pass.length < 6) return showToast('সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন!', 'error');
+
+            if (isSupabaseReady) {
+                const res = isSignupMode 
+                    ? await db.auth.signUp({ email, password: pass, options: { data: { name } } })
+                    : await db.auth.signInWithPassword({ email, password: pass });
+                if (res.error) return showToast(res.error.message, 'error');
+                currentUser = { name: name || email.split('@')[0], email };
+            } else {
+                // Local Demo Fallback (যাতে Supabase Key ছাড়াও এখনই কাজ করে)
+                currentUser = { name: name || email.split('@')[0], email };
+                localStorage.setItem('as_user', JSON.stringify(currentUser));
+            }
+            updateAuthUI();
+            closeAuthModal();
+            showToast(isSignupMode ? 'সাইনআপ সফল হয়েছে!' : 'সফলভাবে লগইন হয়েছে!');
+            logActivity(`কাস্টমার লগইন: ${email}`);
+        }
+
+        async function logoutUser() {
+            if (isSupabaseReady) await db.auth.signOut();
+            currentUser = null;
+            localStorage.removeItem('as_user');
+            updateAuthUI();
+            showToast('লগআউট সম্পন্ন হয়েছে।', 'info');
+        }
+
+        async function logActivity(action) {
             const ul = document.getElementById('activityLog');
             const time = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
             const li = document.createElement('li');
-            li.className = 'text-slate-700 dark:text-slate-300';
             li.innerHTML = `<span class="text-slate-400 font-mono">[${time}]</span> ${escapeHtml(action)}`;
-            if (ul.innerText.includes('কোনো কার্যক্রম এখনো রেকর্ড হয়নি')) ul.innerHTML = '';
+            if (ul.innerText.includes('লগইন করে কার্যক্রম')) ul.innerHTML = '';
             ul.prepend(li);
+            if (isSupabaseReady && currentUser) {
+                await db.from('activity_logs').insert([{ user_email: currentUser.email, action_details: action }]);
+            }
         }
-        function clearLogs() {
-            document.getElementById('activityLog').innerHTML = '<li>• সিস্টেম রেডি। কোনো কার্যক্রম এখনো রেকর্ড হয়নি।</li>';
+        function clearLogs() { document.getElementById('activityLog').innerHTML = '<li>• সিস্টেম রেডি।</li>'; }
+
+        // ==========================================
+        // 2. AI GUIDE ASSISTANT
+        // ==========================================
+        function toggleAiGuide(force) {
+            const box = document.getElementById('aiGuideBox');
+            if (force === true) box.classList.remove('hidden');
+            else if (force === false) box.classList.add('hidden');
+            else box.classList.toggle('hidden');
+        }
+        function addAiMsg(text, isUser = false) {
+            const box = document.getElementById('aiChatMessages');
+            const div = document.createElement('div');
+            div.className = isUser 
+                ? 'bg-blue-600 text-white p-2.5 rounded-2xl rounded-tr-none ml-auto max-w-[85%]'
+                : 'bg-white dark:bg-slate-800 p-2.5 rounded-2xl rounded-tl-none shadow-sm max-w-[90%]';
+            div.innerHTML = text;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+        function askAi(topic) {
+            const replies = {
+                excel: '📊 <strong>Data to Excel:</strong> মেনু থেকে Data to Excel-এ যান → এলোমেলো ডাটা পেস্ট করুন → <em>প্রসেস ও প্রিভিউ</em> বাটনে ক্লিক করে Excel ডাউনলোড করুন!',
+                word: '📝 <strong>Text to Word:</strong> আপনার বাংলা বা ইংরেজি লেখা পেস্ট করুন, চিঠি বা নোটিশ ফরম্যাট বেছে নিন এবং <em>Word (.doc)</em> ডাউনলোড করুন।',
+                premium: '👑 <strong>প্রিমিয়াম আপডেট:</strong> শীঘ্রই আসছে আনলিমিটেড বাংলা OCR, এআই লেটার রাইটার ও ক্লাউড ব্যাকআপ! লগইন করে প্রি-রেজিস্ট্রেশন করে রাখুন।',
+                login: '🔐 <strong>লগইন সুবিধা:</strong> আপনার কাজের হিস্ট্রি ক্লাউডে সেভ রাখতে এবং প্রিমিয়াম ফিচার চালু হওয়ার সাথে সাথে অ্যাক্সেস পেতে লগইন করুন।'
+            };
+            addAiMsg(replies[topic] || 'আমি এই বিষয়ে সাহায্য করতে প্রস্তুত। মেনু থেকে যেকোনো টুল বেছে নিন!');
+        }
+        function sendAiInput() {
+            const inp = document.getElementById('aiUserInput');
+            const q = inp.value.trim();
+            if (!q) return;
+            addAiMsg(escapeHtml(q), true);
+            inp.value = '';
+            const l = q.toLowerCase();
+            setTimeout(() => {
+                if (l.includes('excel') || l.includes('এক্সেল')) askAi('excel');
+                else if (l.includes('word') || l.includes('ওয়ার্ড') || l.includes('চিঠি')) askAi('word');
+                else if (l.includes('premium') || l.includes('প্রিমিয়াম') || l.includes('দাম')) askAi('premium');
+                else if (l.includes('login') || l.includes('লগইন') || l.includes('account')) askAi('login');
+                else addAiMsg('আপনার প্রশ্নটি বুঝতে পেরেছি! দ্রুত কাজের জন্য বাম পাশের মেনু থেকে <strong>Data to Excel</strong>, <strong>Text to Word</strong>, <strong>Bulk Renamer</strong> বা <strong>Smart Scanner</strong> ব্যবহার করুন।');
+            }, 400);
         }
 
-        function escapeHtml(str) {
-            return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' }[m]));
+        // ==========================================
+        // 3. CORE UI & TOOLS
+        // ==========================================
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            el.className = `${type==='error'?'bg-red-600':type==='info'?'bg-blue-600':'bg-emerald-600'} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-semibold animate-fade-in pointer-events-auto`;
+            el.innerText = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
         }
-
-        function sanitizeFormula(cell) {
-            const s = String(cell || '').trim();
-            return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
-        }
-
-        function sanitizeFilename(name) {
-            return String(name || 'file').replace(/\.\./g, '').replace(/[<>:"/\\|?*\x00-\x1F]/g, '_').trim();
-        }
-
+        function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('-translate-x-full');
             document.getElementById('sidebarOverlay').classList.toggle('hidden');
         }
-
         function toggleDarkMode() {
-            const html = document.documentElement;
-            const isDark = html.classList.toggle('dark');
-            localStorage.setItem('as_theme', isDark ? 'dark' : 'light');
-            document.getElementById('themeIcon').innerText = isDark ? '☀️' : '🌙';
+            const d = document.documentElement.classList.toggle('dark');
+            document.getElementById('themeIcon').innerText = d ? '☀️' : '🌙';
         }
-        if (localStorage.getItem('as_theme') === 'dark') {
-            document.documentElement.classList.add('dark');
-            document.getElementById('themeIcon').innerText = '☀️';
-        }
-
         function openTool(id) {
-            ['home','excel','word','renamer','scanner','security'].forEach(t => {
+            ['home','excel','word','renamer','scanner','premium','security'].forEach(t => {
                 document.getElementById(`tool-${t}`).classList.add('hidden');
-                const nav = document.getElementById(`nav-${t}`);
-                if (nav) nav.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+                const n = document.getElementById(`nav-${t}`);
+                if (n) n.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
             });
             document.getElementById(`tool-${id}`).classList.remove('hidden');
-            const active = document.getElementById(`nav-${id}`);
-            if (active) active.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 transition';
+            const a = document.getElementById(`nav-${id}`);
+            if (a) a.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 transition';
             if (window.innerWidth < 1024) {
                 document.getElementById('sidebar').classList.add('-translate-x-full');
                 document.getElementById('sidebarOverlay').classList.add('hidden');
             }
         }
         openTool('home');
-
-        // Keyboard Shortcuts
-        document.addEventListener('keydown', e => {
-            if (!e.altKey) return;
-            if (e.key === '1') openTool('home');
-            if (e.key === '2') openTool('excel');
-            if (e.key === '3') openTool('word');
-            if (e.key === '4') openTool('renamer');
-            if (e.key === '5') openTool('scanner');
-            if (e.key.toLowerCase() === 'd') toggleDarkMode();
-        });
-
         function filterTools(q) {
-            q = q.toLowerCase();
-            openTool('home');
-            document.querySelectorAll('.tool-card').forEach(c => {
-                c.style.display = c.dataset.search.includes(q) || c.innerText.toLowerCase().includes(q) ? 'flex' : 'none';
-            });
+            q = q.toLowerCase(); openTool('home');
+            document.querySelectorAll('.tool-card').forEach(c => c.style.display = c.dataset.search.includes(q)||c.innerText.toLowerCase().includes(q)?'flex':'none');
         }
 
-        // --- TOOL 1: EXCEL ---
+        // Excel Tool
         let excelRows = [];
-        function loadSampleExcel() {
-            document.getElementById('rawInput').value = "নাম, ফোন, ইমেইল\nতানভীর আহমেদ, 01711223344, tanvir@mail.com\nসাদিয়া ইসলাম, 01819887766, sadia@mail.com\nতানভীর আহমেদ, 01711223344, tanvir@mail.com";
-            parseData();
-        }
-        function importCsvFile(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            if (file.size > 10 * 1024 * 1024) return showToast('ফাইল সাইজ ১০MB এর বেশি হতে পারবে না!', 'error');
-            const r = new FileReader();
-            r.onload = () => { document.getElementById('rawInput').value = r.result; parseData(); showToast('CSV ফাইল লোড হয়েছে!'); };
-            r.readAsText(file);
-        }
+        function loadSampleExcel() { document.getElementById('rawInput').value = "নাম, ফোন, শহর\nতানভীর, 01711223344, ঢাকা\nসাদিয়া, 01819887766, নাটোর"; parseData(); }
+        function importCsvFile(e) { const f = e.target.files[0]; if(!f)return; const r = new FileReader(); r.onload=()=>{document.getElementById('rawInput').value=r.result;parseData();}; r.readAsText(f); }
         function parseData() {
-            const raw = document.getElementById('rawInput').value.trim();
-            if (!raw) return showToast('আগে কিছু ডাটা পেস্ট করুন!', 'error');
-            excelRows = raw.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
-                const d = l.includes('\t') ? '\t' : (l.includes(';') ? ';' : ',');
-                return l.split(d).map(c => c.trim());
+            const raw = document.getElementById('rawInput').value.trim(); if(!raw) return showToast('ডাটা পেস্ট করুন!','error');
+            excelRows = raw.split('\n').filter(Boolean).map(l => l.split(l.includes('\t')?'\t':',').map(c=>c.trim()));
+            const tb = document.getElementById('excelTableBody'); tb.innerHTML = '';
+            excelRows.forEach((r,i)=>{
+                const tr = document.createElement('tr'); tr.className = i===0?'bg-slate-100 dark:bg-slate-800 font-bold':'';
+                r.forEach((c,j)=>{ const td = document.createElement('td'); td.contentEditable=true; td.className='p-2 border border-slate-200 dark:border-slate-700'; td.innerText=c; td.oninput=()=>excelRows[i][j]=td.innerText; tr.appendChild(td); });
+                tb.appendChild(tr);
             });
-            renderExcelTable();
-            logActivity(`Data to Excel: ${excelRows.length}টি সারি প্রসেস করা হয়েছে।`);
-        }
-        function removeDuplicates() {
-            if (!excelRows.length) return showToast('আগে ডাটা প্রসেস করুন!', 'info');
-            const seen = new Set();
-            const before = excelRows.length;
-            excelRows = excelRows.filter(r => {
-                const key = r.join('|').toLowerCase();
-                if (seen.has(key)) return false;
-                seen.add(key); return true;
-            });
-            renderExcelTable();
-            showToast(`${before - excelRows.length}টি ডুপ্লিকেট সারি বাদ দেওয়া হয়েছে।`);
-        }
-        function renderExcelTable() {
-            const tbody = document.getElementById('excelTableBody');
-            tbody.innerHTML = '';
-            excelRows.forEach((row, i) => {
-                const tr = document.createElement('tr');
-                tr.className = i === 0 ? 'bg-slate-100 dark:bg-slate-800 font-bold' : '';
-                row.forEach((cell, j) => {
-                    const td = document.createElement('td');
-                    td.contentEditable = true;
-                    td.className = 'p-2.5 border-r border-slate-200 dark:border-slate-700 focus:outline-none focus:bg-blue-50 dark:focus:bg-blue-900/20';
-                    td.innerText = cell;
-                    td.oninput = () => excelRows[i][j] = td.innerText;
-                    tr.appendChild(td);
-                });
-                tbody.appendChild(tr);
-            });
-            document.getElementById('excelStats').innerText = `${excelRows.length} টি সারি`;
+            document.getElementById('excelStats').innerText = `${excelRows.length} সারি`;
             document.getElementById('excelPreviewCard').classList.remove('hidden');
         }
+        function removeDuplicates() { const s = new Set(); excelRows = excelRows.filter(r => s.has(r.join('|'))?false:s.add(r.join('|'))); parseData(); showToast('ডুপ্লিকেট বাদ হয়েছে!'); }
         function exportData(fmt) {
-            if (!excelRows.length) return;
-            const safeRows = excelRows.map(r => r.map(sanitizeFormula));
-            const ws = XLSX.utils.aoa_to_sheet(safeRows);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Data");
-            XLSX.writeFile(wb, `AdminSuite_Export_${new Date().toISOString().slice(0,10)}.${fmt}`);
-            showToast(`${fmt.toUpperCase()} ফাইল ডাউনলোড হয়েছে!`);
-            logActivity(`Data to Excel: ${fmt.toUpperCase()} ডাউনলোড।`);
+            const ws = XLSX.utils.aoa_to_sheet(excelRows); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Data");
+            XLSX.writeFile(wb, `AdminSuite.${fmt}`); logActivity(`Excel (${fmt}) ডাউনলোড`);
         }
-        function clearExcel() { document.getElementById('rawInput').value = ''; excelRows = []; document.getElementById('excelPreviewCard').classList.add('hidden'); }
 
-        // --- TOOL 2: WORD ---
+        // Word Tool
         let wTpl = 'general';
-        function setWordTpl(t) {
-            wTpl = t;
-            ['general','letter','notice'].forEach(k => {
-                document.getElementById(`wt-${k}`).className = k === t ? 'px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold' : 'px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold';
-            });
-            renderWordPreview();
+        function setWordTpl(t) { wTpl = t; renderWordPreview(); }
+        function cleanWordText() { const el = document.getElementById('wBody'); el.value = el.value.replace(/[ \t]+/g,' ').trim(); renderWordPreview(); }
+        function renderWordPreview() {
+            const t = escapeHtml(document.getElementById('wTitle').value);
+            const b = document.getElementById('wBody').value.split('\n').filter(Boolean).map(p=>`<p>${escapeHtml(p)}</p>`).join('');
+            document.getElementById('wordPreviewBox').innerHTML = `${wTpl==='notice'?'<h2 style="text-align:center">নোটিশ</h2>':''}${t?`<h3>${t}</h3>`:''}${b}`;
         }
-        function cleanWordText() {
-            const el = document.getElementById('wBody');
-            el.value = el.value.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
-            renderWordPreview();
-            showToast('অতিরিক্ত স্পেস ও লাইন পরিষ্কার করা হয়েছে!');
-        }
-        function buildWordMarkup() {
-            const title = escapeHtml(document.getElementById('wTitle').value.trim());
-            const header = escapeHtml(document.getElementById('wHeader').value.trim());
-            const body = document.getElementById('wBody').value.trim().split(/\n+/).filter(Boolean).map(p => `<p style="margin:0 0 10px 0;line-height:1.6;">${escapeHtml(p)}</p>`).join('');
-            const dt = new Date().toLocaleDateString('en-GB');
-            let html = header ? `<div style="text-align:center;font-weight:bold;border-bottom:1px solid #cbd5e1;padding-bottom:6px;margin-bottom:14px;">${header}</div>` : '';
-            if (wTpl === 'notice') html += `<h2 style="text-align:center;text-decoration:underline;margin:0 0 8px;">অফিস নোটিশ / NOTICE</h2>`;
-            if (wTpl === 'letter') html += `<p><strong>তারিখ:</strong> ${dt}<br><strong>বরাবর,</strong> কর্তৃপক্ষ</p>`;
-            if (title) html += `<h3 style="margin:10px 0;">${title}</h3>`;
-            html += body || '<p style="color:#94a3b8">এখানে আপনার লেখা দেখা যাবে...</p>';
-            return `<div style="font-family:'Nirmala UI','Hind Siliguri',Arial,sans-serif;font-size:12pt;">${html}</div>`;
-        }
-        function renderWordPreview() { document.getElementById('wordPreviewBox').innerHTML = buildWordMarkup(); }
         function downloadWord() {
-            if (!document.getElementById('wBody').value.trim()) return showToast('আগে কিছু লেখা পেস্ট করুন!', 'error');
-            const doc = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body>${buildWordMarkup()}</body></html>`;
-            saveAs(new Blob(['\ufeff', doc], { type: 'application/msword' }), `${sanitizeFilename(document.getElementById('wTitle').value || 'Document')}.doc`);
-            showToast('Word (.doc) ফাইল ডাউনলোড হয়েছে!');
-            logActivity('Text to Word: ডকুমেন্ট ডাউনলোড।');
+            const doc = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body>${document.getElementById('wordPreviewBox').innerHTML}</body></html>`;
+            saveAs(new Blob(['\ufeff', doc], {type:'application/msword'}), 'Document.doc'); logActivity('Word (.doc) ডাউনলোড');
         }
 
-        // --- TOOL 3: RENAMER ---
+        // Bulk Renamer
         let rFiles = [];
-        const dz = document.getElementById('dropZone');
-        dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('border-amber-500'); });
-        dz.addEventListener('dragleave', () => dz.classList.remove('border-amber-500'));
-        dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('border-amber-500'); handleRenameFiles(e.dataTransfer.files); });
-
-        function handleRenameFiles(list) {
-            const arr = Array.from(list);
-            if (arr.length > 50) return showToast('সর্বোচ্চ ৫০টি ফাইল একসাথে নেওয়া যাবে!', 'error');
-            rFiles = arr.filter(f => f.size <= 25 * 1024 * 1024);
-            if (rFiles.length < arr.length) showToast('২৫MB এর বড় ফাইল নিরাপত্তা কারণে বাদ দেওয়া হয়েছে।', 'info');
-            document.getElementById('renameStatus').innerText = `${rFiles.length}টি ফাইল প্রস্তুত`;
-            document.getElementById('renameTableWrap').classList.toggle('hidden', !rFiles.length);
-            renderRenameTable();
-        }
-        function getNewName(orig, idx) {
-            const dot = orig.lastIndexOf('.');
-            let base = dot > -1 ? orig.slice(0, dot) : orig;
-            const ext = dot > -1 ? orig.slice(dot) : '';
-            const find = document.getElementById('rFind').value;
-            if (find) base = base.split(find).join(document.getElementById('rReplace').value);
-            const pre = document.getElementById('rPrefix').value;
-            const suf = document.getElementById('rSuffix').value;
-            const num = document.getElementById('rNum').checked ? String(idx + 1).padStart(2, '0') + '_' : '';
-            const dt = document.getElementById('rDate').checked ? new Date().toISOString().slice(0, 10) + '_' : '';
-            return sanitizeFilename(`${pre}${dt}${num}${base}${suf}${ext}`);
-        }
+        function handleRenameFiles(list) { rFiles = Array.from(list).slice(0,50); document.getElementById('renameStatus').innerText=`${rFiles.length} ফাইল`; document.getElementById('renameTableWrap').classList.remove('hidden'); renderRenameTable(); }
         function renderRenameTable() {
-            const tb = document.getElementById('renameTbody');
-            tb.innerHTML = '';
-            rFiles.forEach((f, i) => {
-                tb.innerHTML += `<tr><td class="p-2.5 text-slate-500">${escapeHtml(f.name)}</td><td class="p-2.5 font-semibold text-emerald-600 dark:text-emerald-400">${escapeHtml(getNewName(f.name, i))}</td></tr>`;
-            });
+            const tb = document.getElementById('renameTbody'); tb.innerHTML='';
+            rFiles.forEach((f,i)=>{ tb.innerHTML += `<tr><td class="p-2">${escapeHtml(f.name)}</td><td class="p-2 font-bold text-emerald-600">${document.getElementById('rPrefix').value}${i+1}_${f.name}</td></tr>`; });
         }
         async function downloadSafeZip() {
-            if (!rFiles.length) return;
-            const zip = new JSZip();
-            rFiles.forEach((f, i) => zip.file(getNewName(f.name, i), f));
-            saveAs(await zip.generateAsync({ type: 'blob' }), `AdminSuite_Renamed_${new Date().toISOString().slice(0,10)}.zip`);
-            showToast('নিরাপদ ZIP ডাউনলোড সম্পন্ন!');
-            logActivity(`Bulk Renamer: ${rFiles.length}টি ফাইল রিনেম করে ZIP ডাউনলোড।`);
+            const zip = new JSZip(); rFiles.forEach((f,i)=>zip.file(`${document.getElementById('rPrefix').value}${i+1}_${f.name}`, f));
+            saveAs(await zip.generateAsync({type:'blob'}), 'Renamed.zip'); logActivity('Bulk Rename ZIP ডাউনলোড');
         }
-        function resetRenamer() { rFiles = []; document.getElementById('renameStatus').innerText = 'কোনো ফাইল সিলেক্ট করা হয়নি'; document.getElementById('renameTableWrap').classList.add('hidden'); }
 
-        // --- TOOL 4: SCANNER ---
+        // Scanner
         let scans = [], sMode = 'magic';
-        function setScanFilter(m) {
-            sMode = m;
-            refreshScans();
-        }
+        function setScanFilter(m) { sMode = m; refreshScans(); }
         function handleScanUpload(e) {
-            Array.from(e.target.files).forEach(file => {
-                if (file.size > 15 * 1024 * 1024) return showToast('ছবির সাইজ ১৫MB এর বেশি!', 'error');
-                const reader = new FileReader();
-                reader.onload = ev => {
-                    const img = new Image();
-                    img.onload = () => {
-                        scans.push({ img, id: Date.now() + Math.random() });
-                        document.getElementById('scanControls').classList.remove('hidden');
-                        refreshScans();
-                    };
-                    img.src = ev.target.result;
-                };
-                reader.readAsDataURL(file);
-            });
+            Array.from(e.target.files).forEach(f=>{ const r = new FileReader(); r.onload = ev => { const img = new Image(); img.onload=()=>{ scans.push({img}); document.getElementById('scanControls').classList.remove('hidden'); refreshScans(); }; img.src = ev.target.result; }; r.readAsDataURL(f); });
         }
         function refreshScans() {
-            const g = document.getElementById('scanGrid');
-            g.innerHTML = '';
-            scans.forEach((s, idx) => {
-                const c = document.createElement('canvas');
-                c.className = 'w-full rounded-xl shadow border border-slate-200 dark:border-slate-700';
-                const ctx = c.getContext('2d');
-                const scale = Math.min(1, 1000 / s.img.width);
-                c.width = s.img.width * scale; c.height = s.img.height * scale;
-                ctx.drawImage(s.img, 0, 0, c.width, c.height);
-                if (sMode !== 'original') {
-                    const b = parseInt(document.getElementById('sBright').value);
-                    const ct = parseInt(document.getElementById('sContrast').value);
-                    const f = (259 * (ct + 255)) / (255 * (259 - ct));
-                    const d = ctx.getImageData(0, 0, c.width, c.height);
-                    for (let i = 0; i < d.data.length; i += 4) {
-                        let r = f * (d.data[i] - 128) + 128 + b;
-                        let gr = f * (d.data[i+1] - 128) + 128 + b;
-                        let bl = f * (d.data[i+2] - 128) + 128 + b;
-                        if (sMode === 'bw') {
-                            const v = (0.3 * r + 0.59 * gr + 0.11 * bl) > 155 ? 255 : 0;
-                            r = gr = bl = v;
-                        }
-                        d.data[i] = r; d.data[i+1] = gr; d.data[i+2] = bl;
-                    }
-                    ctx.putImageData(d, 0, 0);
-                }
-                s.canvas = c;
-                const wrap = document.createElement('div');
-                wrap.className = 'space-y-1';
-                wrap.innerHTML = `<div class="flex justify-between text-xs"><span>পেজ ${idx+1}</span><button onclick="scans.splice(${idx},1);refreshScans()" class="text-red-500">মুছুন</button></div>`;
-                wrap.appendChild(c);
-                g.appendChild(wrap);
-            });
+            const g = document.getElementById('scanGrid'); g.innerHTML='';
+            scans.forEach((s,i)=>{ const c = document.createElement('canvas'); c.className='w-full rounded-xl shadow'; c.width=s.img.width; c.height=s.img.height; const ctx = c.getContext('2d'); ctx.drawImage(s.img,0,0); s.canvas=c; g.appendChild(c); });
         }
         function downloadScannedPdf() {
-            if (!scans.length) return;
-            const { jsPDF } = window.jspdf;
-            const pdf = new jsPDF('p', 'mm', 'a4');
-            scans.forEach((s, i) => {
-                if (i > 0) pdf.addPage();
-                pdf.addImage(s.canvas.toDataURL('image/jpeg', 0.88), 'JPEG', 5, 5, 200, (s.canvas.height / s.canvas.width) * 200);
-            });
-            pdf.save(`AdminSuite_Scan_${new Date().toISOString().slice(0,10)}.pdf`);
-            showToast('PDF সফলভাবে ডাউনলোড হয়েছে!');
-            logActivity(`Smart Scanner: ${scans.length} পেজের PDF তৈরি।`);
+            const { jsPDF } = window.jspdf; const pdf = new jsPDF();
+            scans.forEach((s,i)=>{ if(i>0)pdf.addPage(); pdf.addImage(s.canvas.toDataURL('image/jpeg',0.85),'JPEG',5,5,200,260); });
+            pdf.save('Scan.pdf'); logActivity('PDF স্ক্যান ডাউনলোড');
         }
     </script>
 </body>
