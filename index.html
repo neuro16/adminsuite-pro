@@ -3,11 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AdminSuite Pro - Smart Data to Excel</title>
+    <title>AdminSuite Pro - Smart Office Toolkit</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- SheetJS (Excel Export Library) -->
+    <!-- SheetJS (Excel Export) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- JSZip & FileSaver (Bulk Rename ZIP Download) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Hind Siliguri', sans-serif; }
@@ -15,74 +18,172 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- Navbar -->
+    <!-- Navbar (Padding Fixed for Mobile) -->
     <header class="bg-slate-900 text-white shadow-md">
-        <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+        <div class="max-w-5xl mx-auto px-5 py-4 flex justify-between items-center gap-3">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-blue-400">AdminSuite <span class="text-white">Pro</span></h1>
-                <p class="text-xs text-slate-400">Smart Office Automation Toolkit</p>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-blue-400">AdminSuite <span class="text-white">Pro</span></h1>
+                <p class="text-[11px] sm:text-xs text-slate-400">Smart Office Automation Toolkit</p>
             </div>
-            <span class="bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs px-3 py-1 rounded-full">
-                v1.0 • Data to Excel
+            <span class="bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs px-3 py-1 rounded-full whitespace-nowrap">
+                v2.0 • Multi-Tool
             </span>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="max-w-5xl mx-auto px-5 flex gap-2 border-t border-slate-800 overflow-x-auto">
+            <button id="tab-excel" onclick="switchTab('excel')" 
+                class="py-3 px-4 text-sm font-medium border-b-2 border-blue-400 text-blue-300 whitespace-nowrap transition">
+                📊 Data to Excel
+            </button>
+            <button id="tab-renamer" onclick="switchTab('renamer')" 
+                class="py-3 px-4 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition">
+                📁 Bulk File Renamer
+            </button>
         </div>
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-6">
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-5 py-6 sm:py-8">
 
-        <!-- Tool Card -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-            <h2 class="text-xl font-bold text-slate-800 mb-1">র‍্যান্ডম ডাটা থেকে এক্সেল জেনারেটর</h2>
-            <p class="text-sm text-slate-500 mb-4">
-                যেকোনো এলোমেলো টেক্সট, কমা সেপারেটেড ডাটা অথবা মেসেজ নিচে পেস্ট করুন। এটি নিজে থেকে কলাম সাজিয়ে প্রিভিউ দেখাবে।
-            </p>
+        <!-- TOOL 1: Data to Excel -->
+        <section id="tool-excel" class="space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <h2 class="text-xl font-bold text-slate-800 mb-1">র‍্যান্ডম ডাটা থেকে এক্সেল জেনারেটর</h2>
+                <p class="text-sm text-slate-500 mb-4">
+                    যেকোনো এলোমেলো টেক্সট, কমা সেপারেটেড ডাটা অথবা মেসেজ নিচে পেস্ট করুন। এটি নিজে থেকে কলাম সাজিয়ে প্রিভিউ দেখাবে।
+                </p>
 
-            <textarea id="rawInput" rows="7" 
-                class="w-full p-4 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-mono bg-slate-50"
-                placeholder="উদাহরণ ১ (কমা দিয়ে):
+                <textarea id="rawInput" rows="7" 
+                    class="w-full p-4 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-mono bg-slate-50"
+                    placeholder="উদাহরণ ১ (কমা দিয়ে):
 রহিম আহমেদ, 01711223344, rahim@mail.com, ঢাকা
 করিম হোসেন, 01812334455, karim@mail.com, নাটোর
 
 উদাহরণ ২ (র‍্যান্ডম টেক্সট):
-নাম: সাকিব আল হাসান ফোন: 01911000000 ইমেইল: shakib@mail.com
-নাম: তামিম ইকবাল ফোন: 01611000000 ইমেইল: tamin@mail.com"></textarea>
+নাম: সাকিব আল হাসান ফোন: 01911000000 ইমেইল: shakib@mail.com"></textarea>
 
-            <div class="flex flex-wrap gap-3 mt-4">
-                <button onclick="parseData()" 
-                    class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium transition shadow-sm">
-                    ডাটা প্রসেস ও প্রিভিউ দেখুন
-                </button>
-                <button onclick="loadSample()" 
-                    class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition">
-                    স্যাম্পল ডাটা দিয়ে টেস্ট করুন
-                </button>
-                <button onclick="clearAll()" 
-                    class="text-red-600 hover:bg-red-50 px-4 py-2.5 rounded-lg text-sm font-medium transition ml-auto">
-                    ক্লিয়ার করুন
-                </button>
-            </div>
-        </div>
-
-        <!-- Preview & Edit Table -->
-        <div id="previewSection" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-            <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
-                <div>
-                    <h3 class="text-lg font-bold text-slate-800">এক্সেল প্রিভিউ (প্রয়োজনে সরাসরি এডিট করুন)</h3>
-                    <p class="text-xs text-slate-500">যেকোনো ঘরে ক্লিক করে বানান বা তথ্য ঠিক করে নিতে পারবেন।</p>
+                <div class="flex flex-wrap gap-3 mt-4">
+                    <button onclick="parseData()" 
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium transition shadow-sm">
+                        ডাটা প্রসেস ও প্রিভিউ দেখুন
+                    </button>
+                    <button onclick="loadSample()" 
+                        class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition">
+                        স্যাম্পল ডাটা দিয়ে টেস্ট করুন
+                    </button>
+                    <button onclick="clearAll()" 
+                        class="text-red-600 hover:bg-red-50 px-4 py-2.5 rounded-lg text-sm font-medium transition ml-auto">
+                        ক্লিয়ার করুন
+                    </button>
                 </div>
-                <button onclick="downloadExcel()" 
-                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-lg font-semibold transition shadow-sm flex items-center gap-2">
-                    <span>⬇️ Excel (.xlsx) ডাউনলোড করুন</span>
-                </button>
             </div>
 
-            <div class="overflow-x-auto border border-slate-200 rounded-lg">
-                <table id="previewTable" class="w-full text-sm text-left text-slate-700 border-collapse">
-                    <tbody id="tableBody" class="divide-y divide-slate-200"></tbody>
-                </table>
+            <!-- Excel Preview Table -->
+            <div id="previewSection" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">এক্সেল প্রিভিউ (প্রয়োজনে সরাসরি এডিট করুন)</h3>
+                        <p class="text-xs text-slate-500">যেকোনো ঘরে ক্লিক করে বানান বা তথ্য ঠিক করে নিতে পারবেন।</p>
+                    </div>
+                    <button onclick="downloadExcel()" 
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-lg font-semibold transition shadow-sm">
+                        ⬇️ Excel (.xlsx) ডাউনলোড করুন
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                    <table id="previewTable" class="w-full text-sm text-left text-slate-700 border-collapse">
+                        <tbody id="tableBody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
             </div>
-        </div>
+        </section>
+
+        <!-- TOOL 2: Bulk File Renamer -->
+        <section id="tool-renamer" class="hidden space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <h2 class="text-xl font-bold text-slate-800 mb-1">বাল্ক ফাইল রিনেমার (Bulk File Renamer)</h2>
+                <p class="text-sm text-slate-500 mb-5">
+                    একসাথে অনেকগুলো ফাইল সিলেক্ট করে নতুন নাম দিন এবং ZIP হিসেবে ডাউনলোড করুন। আপনার ফাইল ব্রাউজারের ভেতরেই প্রসেস হয়, কোনো সার্ভারে আপলোড হয় না।
+                </p>
+
+                <!-- File Upload Box -->
+                <div class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center bg-slate-50 hover:border-blue-500 transition">
+                    <input type="file" id="bulkFiles" multiple class="hidden" onchange="handleFilesSelected()">
+                    <label for="bulkFiles" class="cursor-pointer flex flex-col items-center gap-2">
+                        <span class="text-3xl">📂</span>
+                        <span class="font-semibold text-blue-600 hover:underline">এখানে ক্লিক করে একাধিক ফাইল সিলেক্ট করুন</span>
+                        <span id="fileCountText" class="text-xs text-slate-500">ছবি, PDF, Word, Excel বা যেকোনো ফাইল সাপোর্ট করে</span>
+                    </label>
+                </div>
+
+                <!-- Rename Controls -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">শুরুতে যুক্ত করুন (Prefix)</label>
+                        <input type="text" id="renamePrefix" oninput="updateRenamePreview()" placeholder="যেমন: Invoice_2026_" 
+                            class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">শেষে যুক্ত করুন (Suffix)</label>
+                        <input type="text" id="renameSuffix" oninput="updateRenamePreview()" placeholder="যেমন: _Final" 
+                            class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">পুরোনো শব্দ খুঁজুন (Find)</label>
+                        <input type="text" id="renameFind" oninput="updateRenamePreview()" placeholder="যে শব্দ বাদ বা বদলাবেন" 
+                            class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">নতুন শব্দ বসান (Replace With)</label>
+                        <input type="text" id="renameReplace" oninput="updateRenamePreview()" placeholder="যা দিয়ে পরিবর্তন করবেন" 
+                            class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-6 mt-4 pt-4 border-t border-slate-100">
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-slate-700">
+                        <input type="checkbox" id="addNumbering" onchange="updateRenamePreview()" class="w-4 h-4 text-blue-600 rounded">
+                        <span>অটো সিরিয়াল নম্বর যুক্ত করুন (01, 02...)</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-slate-700">
+                        <input type="checkbox" id="replaceSpaces" onchange="updateRenamePreview()" class="w-4 h-4 text-blue-600 rounded">
+                        <span>স্পেস বদলে আন্ডারস্কোর (_) দিন</span>
+                    </label>
+                    <button onclick="clearFiles()" class="text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg text-sm font-medium ml-auto transition">
+                        ফাইল মুছুন
+                    </button>
+                </div>
+            </div>
+
+            <!-- Rename Preview Section -->
+            <div id="renamePreviewSection" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">নামের প্রিভিউ</h3>
+                        <p class="text-xs text-slate-500">ডাউনলোডের আগে নিশ্চিত হয়ে নিন নামগুলো ঠিক আছে কি না।</p>
+                    </div>
+                    <button id="downloadZipBtn" onclick="downloadRenamedZip()" 
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-lg font-semibold transition shadow-sm">
+                        📦 রিনেম করে ZIP ডাউনলোড করুন
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                    <table class="w-full text-sm text-left text-slate-700 border-collapse">
+                        <thead class="bg-slate-100 text-slate-700 font-semibold">
+                            <tr>
+                                <th class="p-3 border-b border-slate-200">#</th>
+                                <th class="p-3 border-b border-slate-200">আগের নাম</th>
+                                <th class="p-3 border-b border-slate-200">নতুন নাম</th>
+                            </tr>
+                        </thead>
+                        <tbody id="renameTableBody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
 
     </main>
 
@@ -92,6 +193,27 @@
     </footer>
 
     <script>
+        // --- Tab Switching Logic ---
+        function switchTab(tabName) {
+            const excelSection = document.getElementById('tool-excel');
+            const renamerSection = document.getElementById('tool-renamer');
+            const tabExcel = document.getElementById('tab-excel');
+            const tabRenamer = document.getElementById('tab-renamer');
+
+            if (tabName === 'excel') {
+                excelSection.classList.remove('hidden');
+                renamerSection.classList.add('hidden');
+                tabExcel.className = "py-3 px-4 text-sm font-medium border-b-2 border-blue-400 text-blue-300 whitespace-nowrap transition";
+                tabRenamer.className = "py-3 px-4 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition";
+            } else {
+                excelSection.classList.add('hidden');
+                renamerSection.classList.remove('hidden');
+                tabRenamer.className = "py-3 px-4 text-sm font-medium border-b-2 border-blue-400 text-blue-300 whitespace-nowrap transition";
+                tabExcel.className = "py-3 px-4 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap transition";
+            }
+        }
+
+        // --- TOOL 1: Data to Excel Logic ---
         function loadSample() {
             document.getElementById('rawInput').value = 
 `নাম, ফোন, ইমেইল, শহর
@@ -118,12 +240,10 @@
             const rows = [];
 
             lines.forEach(line => {
-                // কমা, ট্যাব (|) অথবা সেমিকোলন থাকলে তা দিয়ে আলাদা করবে
                 if (line.includes(',') || line.includes('\t') || line.includes('|') || line.includes(';')) {
                     const delimiter = line.includes('\t') ? '\t' : (line.includes('|') ? '|' : (line.includes(';') ? ';' : ','));
                     rows.push(line.split(delimiter).map(cell => cell.trim()));
                 } else {
-                    // এলোমেলো টেক্সট থেকে ফোন ও ইমেইল আলাদা করার চেষ্টা
                     const emailMatch = line.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
                     const phoneMatch = line.match(/(?:\+88)?01[3-9]\d{8}/);
                     
@@ -145,8 +265,6 @@
         function renderTable(rows) {
             const tbody = document.getElementById('tableBody');
             tbody.innerHTML = '';
-
-            // সর্বোচ্চ কলাম সংখ্যা বের করা
             const maxCols = Math.max(...rows.map(r => r.length));
 
             rows.forEach((row, rowIndex) => {
@@ -169,7 +287,6 @@
         function downloadExcel() {
             const table = document.getElementById('previewTable');
             const rows = [];
-
             for (let tr of table.rows) {
                 const rowData = [];
                 for (let td of tr.cells) {
@@ -177,13 +294,101 @@
                 }
                 rows.push(rowData);
             }
-
             const ws = XLSX.utils.aoa_to_sheet(rows);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "AdminSuite_Data");
-            
-            const fileName = `AdminSuite_Data_${new Date().toISOString().slice(0,10)}.xlsx`;
-            XLSX.writeFile(wb, fileName);
+            XLSX.writeFile(wb, `AdminSuite_Data_${new Date().toISOString().slice(0,10)}.xlsx`);
+        }
+
+        // --- TOOL 2: Bulk File Renamer Logic ---
+        let selectedFiles = [];
+
+        function handleFilesSelected() {
+            const input = document.getElementById('bulkFiles');
+            selectedFiles = Array.from(input.files);
+
+            if (selectedFiles.length > 0) {
+                document.getElementById('fileCountText').innerText = `${selectedFiles.length}টি ফাইল সিলেক্ট করা হয়েছে`;
+                document.getElementById('renamePreviewSection').classList.remove('hidden');
+                updateRenamePreview();
+            }
+        }
+
+        function clearFiles() {
+            selectedFiles = [];
+            document.getElementById('bulkFiles').value = '';
+            document.getElementById('fileCountText').innerText = 'ছবি, PDF, Word, Excel বা যেকোনো ফাইল সাপোর্ট করে';
+            document.getElementById('renamePreviewSection').classList.add('hidden');
+            document.getElementById('renameTableBody').innerHTML = '';
+        }
+
+        function generateNewFileName(originalName, index) {
+            const prefix = document.getElementById('renamePrefix').value;
+            const suffix = document.getElementById('renameSuffix').value;
+            const findText = document.getElementById('renameFind').value;
+            const replaceText = document.getElementById('renameReplace').value;
+            const addNumbering = document.getElementById('addNumbering').checked;
+            const replaceSpaces = document.getElementById('replaceSpaces').checked;
+
+            const lastDotIndex = originalName.lastIndexOf('.');
+            let baseName = lastDotIndex !== -1 ? originalName.substring(0, lastDotIndex) : originalName;
+            const ext = lastDotIndex !== -1 ? originalName.substring(lastDotIndex) : '';
+
+            if (findText) {
+                baseName = baseName.split(findText).join(replaceText);
+            }
+            if (replaceSpaces) {
+                baseName = baseName.replace(/\s+/g, '_');
+            }
+
+            const numStr = addNumbering ? String(index + 1).padStart(2, '0') + '_' : '';
+            return `${prefix}${numStr}${baseName}${suffix}${ext}`;
+        }
+
+        function updateRenamePreview() {
+            if (selectedFiles.length === 0) return;
+
+            const tbody = document.getElementById('renameTableBody');
+            tbody.innerHTML = '';
+
+            selectedFiles.forEach((file, index) => {
+                const newName = generateNewFileName(file.name, index);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+
+                tr.innerHTML = `
+                    <td class="p-3 text-slate-500 font-mono text-xs">${index + 1}</td>
+                    <td class="p-3 text-slate-600 break-all">${file.name}</td>
+                    <td class="p-3 font-medium text-emerald-700 break-all">${newName}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function downloadRenamedZip() {
+            if (selectedFiles.length === 0) return;
+
+            const btn = document.getElementById('downloadZipBtn');
+            const originalText = btn.innerText;
+            btn.innerText = 'ZIP তৈরি হচ্ছে... অপেক্ষা করুন';
+            btn.disabled = true;
+
+            try {
+                const zip = new JSZip();
+                selectedFiles.forEach((file, index) => {
+                    const newName = generateNewFileName(file.name, index);
+                    zip.file(newName, file);
+                });
+
+                const content = await zip.generateAsync({ type: "blob" });
+                saveAs(content, `AdminSuite_Renamed_${new Date().toISOString().slice(0,10)}.zip`);
+            } catch (err) {
+                alert('ZIP ফাইল তৈরিতে সমস্যা হয়েছে!');
+                console.error(err);
+            } finally {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
         }
     </script>
 </body>
